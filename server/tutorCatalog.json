@@ -1,0 +1,4649 @@
+[
+  {
+    "id": "bug-hunter",
+    "title": "Bug Hunter",
+    "subtitle": "Isolate & Patch Broken C Programs",
+    "category": "Debugging",
+    "description": "Inspect failing C source files line by line, pinpoint the exact defect causing wrong output or undefined memory access, and deploy the clean patch.",
+    "howToPlay": "Click the faulty line in the code editor, then select the patch that fixes the program without breaking other lines.",
+    "levels": [
+      {
+        "id": "bh-1",
+        "gameId": "bug-hunter",
+        "levelNumber": 1,
+        "title": "Missing Terminator",
+        "topic": "Syntax & Statements",
+        "difficulty": "Beginner",
+        "xpReward": 100,
+        "bugHunter": {
+          "prompt": "This program fails to compile before printing the player score. Find the broken line and patch it.",
+          "lines": [
+            "#include <stdio.h>",
+            "",
+            "int main(void) {",
+            "    int score = 42",
+            "    printf(\"Score: %d\\n\", score);",
+            "    return 0;",
+            "}"
+          ],
+          "bugLineIndex": 3,
+          "bugLineHint": "Look at how variable declarations end in C.",
+          "brokenOutput": "error: expected \";\" before \"printf\"",
+          "expectedOutput": "Score: 42",
+          "fixOptions": [
+            {
+              "id": "a",
+              "code": "    int score = 42;",
+              "isCorrect": true,
+              "feedback": "Semicolon restored! Every C expression statement must end with ;."
+            },
+            {
+              "id": "b",
+              "code": "    int score == 42;",
+              "isCorrect": false,
+              "feedback": "== is a comparison operator, not variable initialization."
+            },
+            {
+              "id": "c",
+              "code": "    score = 42;",
+              "isCorrect": false,
+              "feedback": "Removing the type int leaves score undeclared."
+            }
+          ],
+          "explanation": "In C, every declaration and statement requires a trailing semicolon (;) so the compiler knows where the statement ends."
+        }
+      },
+      {
+        "id": "bh-2",
+        "gameId": "bug-hunter",
+        "levelNumber": 2,
+        "title": "The Truth Trap",
+        "topic": "Conditionals & Operators",
+        "difficulty": "Beginner",
+        "xpReward": 110,
+        "bugHunter": {
+          "prompt": "This gate check prints \"Access Granted\" even when pin is 1234 instead of printing \"Access Denied\". Find the logic bug.",
+          "lines": [
+            "#include <stdio.h>",
+            "",
+            "int main(void) {",
+            "    int pin = 1234;",
+            "    if (pin = 9999) {",
+            "        printf(\"Access Granted\\n\");",
+            "    } else {",
+            "        printf(\"Access Denied\\n\");",
+            "    }",
+            "    return 0;",
+            "}"
+          ],
+          "bugLineIndex": 4,
+          "bugLineHint": "Check the operator used inside the if-condition.",
+          "brokenOutput": "Access Granted",
+          "expectedOutput": "Access Denied",
+          "fixOptions": [
+            {
+              "id": "a",
+              "code": "    if (pin == 9999) {",
+              "isCorrect": true,
+              "feedback": "Correct! == compares equality, whereas = assigns 9999 (truthy)."
+            },
+            {
+              "id": "b",
+              "code": "    if (pin != 9999) {",
+              "isCorrect": false,
+              "feedback": "Using != grants access whenever pin is not 9999, reversing the gate check."
+            },
+            {
+              "id": "c",
+              "code": "    if (pin === 9999) {",
+              "isCorrect": false,
+              "feedback": "C does not have a === strict equality operator."
+            }
+          ],
+          "explanation": "Using single = inside if (pin = 9999) assigns 9999 to pin and evaluates to 9999 (non-zero, thus true). Use == for equality comparison so pin 1234 triggers the else branch."
+        }
+      },
+      {
+        "id": "bh-3",
+        "gameId": "bug-hunter",
+        "levelNumber": 3,
+        "title": "Format Specifier Mismatch",
+        "topic": "printf Formatting",
+        "difficulty": "Beginner",
+        "xpReward": 120,
+        "bugHunter": {
+          "prompt": "Printing a double with the integer specifier %d outputs garbage. Locate and fix the printf line.",
+          "lines": [
+            "#include <stdio.h>",
+            "",
+            "int main(void) {",
+            "    double price = 19.75;",
+            "    printf(\"Price: %d\\n\", price);",
+            "    return 0;",
+            "}"
+          ],
+          "bugLineIndex": 4,
+          "bugLineHint": "double values require a floating-point format specifier, not %d.",
+          "brokenOutput": "Price: -1717986918 (undefined format)",
+          "expectedOutput": "Price: 19.75",
+          "fixOptions": [
+            {
+              "id": "a",
+              "code": "    printf(\"Price: %.2f\\n\", price);",
+              "isCorrect": true,
+              "feedback": "%.2f formats a floating-point double to two decimal places."
+            },
+            {
+              "id": "b",
+              "code": "    printf(\"Price: %s\\n\", price);",
+              "isCorrect": false,
+              "feedback": "%s expects a char* string pointer, not a double."
+            },
+            {
+              "id": "c",
+              "code": "    printf(\"Price: %c\\n\", price);",
+              "isCorrect": false,
+              "feedback": "%c prints a single ASCII character."
+            }
+          ],
+          "explanation": "Matching printf format specifiers to argument types is mandatory in C. Use %f or %.2f for floating-point doubles."
+        }
+      },
+      {
+        "id": "bh-4",
+        "gameId": "bug-hunter",
+        "levelNumber": 4,
+        "title": "Missing Address Operator",
+        "topic": "Standard Input (scanf)",
+        "difficulty": "Beginner",
+        "xpReward": 125,
+        "bugHunter": {
+          "prompt": "Reading integer 5 from stdin crashes because scanf receives a value instead of a memory address.",
+          "lines": [
+            "#include <stdio.h>",
+            "",
+            "int main(void) {",
+            "    int level = 1;",
+            "    scanf(\"%d\", level);",
+            "    printf(\"Level: %d\\n\", level);",
+            "    return 0;",
+            "}"
+          ],
+          "bugLineIndex": 4,
+          "bugLineHint": "scanf needs a pointer to where the input should be stored.",
+          "brokenOutput": "Segmentation fault (core dumped)",
+          "expectedOutput": "Level: 5",
+          "fixOptions": [
+            {
+              "id": "a",
+              "code": "    scanf(\"%d\", &level);",
+              "isCorrect": true,
+              "feedback": "Passing &level gives scanf the memory address to write into."
+            },
+            {
+              "id": "b",
+              "code": "    scanf(\"%d\", *level);",
+              "isCorrect": false,
+              "feedback": "*level attempts to dereference an integer, which is invalid."
+            },
+            {
+              "id": "c",
+              "code": "    scanf(\"&d\", level);",
+              "isCorrect": false,
+              "feedback": "& belongs on the variable argument, not inside the format string."
+            }
+          ],
+          "explanation": "scanf modifies the caller variable, so it requires its memory address via the address-of operator (&level)."
+        }
+      },
+      {
+        "id": "bh-5",
+        "gameId": "bug-hunter",
+        "levelNumber": 5,
+        "title": "Quotes for Characters",
+        "topic": "char vs String Literals",
+        "difficulty": "Beginner",
+        "xpReward": 130,
+        "bugHunter": {
+          "prompt": "Assigning a double-quoted literal to a char causes a pointer-to-integer error. Patch the faulty line.",
+          "lines": [
+            "#include <stdio.h>",
+            "",
+            "int main(void) {",
+            "    char rank = \"S\";",
+            "    printf(\"Rank: %c\\n\", rank);",
+            "    return 0;",
+            "}"
+          ],
+          "bugLineIndex": 3,
+          "bugLineHint": "Check the quotation marks used around single-character constants versus string literals.",
+          "brokenOutput": "warning: initialization of \"char\" from \"char *\" makes integer from pointer",
+          "expectedOutput": "Rank: S",
+          "fixOptions": [
+            {
+              "id": "a",
+              "code": "    char rank = 'S';",
+              "isCorrect": true,
+              "feedback": "Single quotes ('S') represent a single character constant."
+            },
+            {
+              "id": "b",
+              "code": "    char rank = S;",
+              "isCorrect": false,
+              "feedback": "Without quotes, S is treated as an undeclared identifier."
+            },
+            {
+              "id": "c",
+              "code": "    int rank = \"S\";",
+              "isCorrect": false,
+              "feedback": "An int still cannot hold a string literal pointer meaningfully."
+            }
+          ],
+          "explanation": "In C, single quotes ('S') denote a character literal of type int/char, whereas double quotes (\"S\") denote a null-terminated char array."
+        }
+      },
+      {
+        "id": "bh-6",
+        "gameId": "bug-hunter",
+        "levelNumber": 6,
+        "title": "Stray Loop Semicolon",
+        "topic": "While Loops",
+        "difficulty": "Easy",
+        "xpReward": 140,
+        "bugHunter": {
+          "prompt": "This loop hangs forever and never prints the countdown. Spot the tiny punctuation defect.",
+          "lines": [
+            "#include <stdio.h>",
+            "",
+            "int main(void) {",
+            "    int n = 3;",
+            "    while (n > 0); {",
+            "        printf(\"%d\\n\", n);",
+            "        n--;",
+            "    }",
+            "    return 0;",
+            "}"
+          ],
+          "bugLineIndex": 4,
+          "bugLineHint": "Look closely at the end of the while header line.",
+          "brokenOutput": "(Infinite loop — hangs with no output)",
+          "expectedOutput": "3\n2\n1",
+          "fixOptions": [
+            {
+              "id": "a",
+              "code": "    while (n > 0) {",
+              "isCorrect": true,
+              "feedback": "Removing the stray semicolon attaches the block body to the while loop!"
+            },
+            {
+              "id": "b",
+              "code": "    while (n >= 0); {",
+              "isCorrect": false,
+              "feedback": "The semicolon still creates an empty infinite loop."
+            },
+            {
+              "id": "c",
+              "code": "    if (n > 0) {",
+              "isCorrect": false,
+              "feedback": "Using if only prints once instead of looping."
+            }
+          ],
+          "explanation": "A semicolon directly after while (n > 0); creates an empty loop body. Because n never changes inside that empty body, the loop runs forever."
+        }
+      },
+      {
+        "id": "bh-7",
+        "gameId": "bug-hunter",
+        "levelNumber": 7,
+        "title": "Switch Case Fallthrough",
+        "topic": "Switch Statements",
+        "difficulty": "Easy",
+        "xpReward": 150,
+        "bugHunter": {
+          "prompt": "Passing mode = 1 prints both \"Fast\" and \"Balanced\" instead of stopping after case 1.",
+          "lines": [
+            "#include <stdio.h>",
+            "",
+            "int main(void) {",
+            "    int mode = 1;",
+            "    switch (mode) {",
+            "        case 1:",
+            "            printf(\"Fast\\n\");",
+            "        case 2:",
+            "            printf(\"Balanced\\n\");",
+            "            break;",
+            "    }",
+            "    return 0;",
+            "}"
+          ],
+          "bugLineIndex": 6,
+          "bugLineHint": "Execution falls through into case 2 unless explicitly exited.",
+          "brokenOutput": "Fast\\nBalanced",
+          "expectedOutput": "Fast",
+          "fixOptions": [
+            {
+              "id": "a",
+              "code": "            printf(\"Fast\\n\"); break;",
+              "isCorrect": true,
+              "feedback": "Adding break; stops execution at the end of case 1."
+            },
+            {
+              "id": "b",
+              "code": "            printf(\"Fast\\n\"); continue;",
+              "isCorrect": false,
+              "feedback": "continue is for loops, not exiting a switch block."
+            },
+            {
+              "id": "c",
+              "code": "            printf(\"Balanced\\n\");",
+              "isCorrect": false,
+              "feedback": "That prints the wrong label for mode 1."
+            }
+          ],
+          "explanation": "In C, switch cases fall through sequentially to subsequent cases until a break or return statement is encountered."
+        }
+      },
+      {
+        "id": "bh-8",
+        "gameId": "bug-hunter",
+        "levelNumber": 8,
+        "title": "Truncated Precision",
+        "topic": "Type Casting",
+        "difficulty": "Easy",
+        "xpReward": 155,
+        "bugHunter": {
+          "prompt": "The average of 5 and 2 prints as 2.00 instead of 2.50. Locate and fix the arithmetic conversion bug.",
+          "lines": [
+            "#include <stdio.h>",
+            "",
+            "int main(void) {",
+            "    int total = 5, count = 2;",
+            "    double avg = total / count;",
+            "    printf(\"Avg: %.2f\\n\", avg);",
+            "    return 0;",
+            "}"
+          ],
+          "bugLineIndex": 4,
+          "bugLineHint": "Dividing two ints in C performs integer division before assigning to double.",
+          "brokenOutput": "Avg: 2.00",
+          "expectedOutput": "Avg: 2.50",
+          "fixOptions": [
+            {
+              "id": "a",
+              "code": "    double avg = (double)total / count;",
+              "isCorrect": true,
+              "feedback": "Casting total to double promotes the division to floating-point."
+            },
+            {
+              "id": "b",
+              "code": "    double avg = (double)(total / count);",
+              "isCorrect": false,
+              "feedback": "Parentheses force integer division first (5 / 2 = 2), then cast 2 to 2.00."
+            },
+            {
+              "id": "c",
+              "code": "    int avg = total / count;",
+              "isCorrect": false,
+              "feedback": "Storing into int still discards the decimal fraction."
+            }
+          ],
+          "explanation": "In C, int / int always truncates toward zero. Explicitly casting at least one operand with (double)total / count forces floating-point division."
+        }
+      },
+      {
+        "id": "bh-9",
+        "gameId": "bug-hunter",
+        "levelNumber": 9,
+        "title": "Uninitialized Accumulator",
+        "topic": "Local Variables",
+        "difficulty": "Easy",
+        "xpReward": 160,
+        "bugHunter": {
+          "prompt": "Summing numbers 1 to 4 gives an unpredictable garbage total because the accumulator starts uninitialized.",
+          "lines": [
+            "#include <stdio.h>",
+            "",
+            "int main(void) {",
+            "    int sum;",
+            "    for (int i = 1; i <= 4; i++) {",
+            "        sum += i;",
+            "    }",
+            "    printf(\"Sum: %d\\n\", sum);",
+            "    return 0;",
+            "}"
+          ],
+          "bugLineIndex": 3,
+          "bugLineHint": "Local variables in C do not automatically default to zero.",
+          "brokenOutput": "Sum: 4198432 (uninitialized stack garbage)",
+          "expectedOutput": "Sum: 10",
+          "fixOptions": [
+            {
+              "id": "a",
+              "code": "    int sum = 0;",
+              "isCorrect": true,
+              "feedback": "Initializing sum = 0 clears stack garbage before adding."
+            },
+            {
+              "id": "b",
+              "code": "    int sum = 1;",
+              "isCorrect": false,
+              "feedback": "Starting at 1 would produce 11 instead of 10."
+            },
+            {
+              "id": "c",
+              "code": "    int sum == 0;",
+              "isCorrect": false,
+              "feedback": "== is invalid syntax for variable initialization."
+            }
+          ],
+          "explanation": "Automatic local variables in C contain indeterminate stack garbage until explicitly initialized. Always seed accumulators with = 0."
+        }
+      },
+      {
+        "id": "bh-10",
+        "gameId": "bug-hunter",
+        "levelNumber": 10,
+        "title": "Impossible Range Guard",
+        "topic": "Boolean Logic",
+        "difficulty": "Easy",
+        "xpReward": 165,
+        "bugHunter": {
+          "prompt": "This guard should print \"Alert!\" when temp is below 0 OR above 100 (like temp = 110), and \"Normal\" otherwise. Find the boolean logic flaw.",
+          "lines": [
+            "#include <stdio.h>",
+            "",
+            "int main(void) {",
+            "    int temp = 110;",
+            "    if (temp < 0 && temp > 100) {",
+            "        printf(\"Alert!\\n\");",
+            "    } else {",
+            "        printf(\"Normal\\n\");",
+            "    }",
+            "    return 0;",
+            "}"
+          ],
+          "bugLineIndex": 4,
+          "bugLineHint": "Can a single number be both less than 0 and greater than 100 simultaneously?",
+          "brokenOutput": "Normal",
+          "expectedOutput": "Alert!",
+          "fixOptions": [
+            {
+              "id": "a",
+              "code": "    if (temp < 0 || temp > 100) {",
+              "isCorrect": true,
+              "feedback": "Logical OR (||) triggers if either extreme threshold is crossed."
+            },
+            {
+              "id": "b",
+              "code": "    if (temp <= 0 && temp >= 100) {",
+              "isCorrect": false,
+              "feedback": "Still impossible for one number to satisfy both inequalities."
+            },
+            {
+              "id": "c",
+              "code": "    if (temp > 200 || temp < 100) {",
+              "isCorrect": false,
+              "feedback": "That misses out-of-range values from 101 to 200 (like 110) and fires for normal temps below 100."
+            }
+          ],
+          "explanation": "Checking disjoint out-of-bounds ranges requires logical OR (||). Using && creates a contradiction that is always false."
+        }
+      },
+      {
+        "id": "bh-11",
+        "gameId": "bug-hunter",
+        "levelNumber": 11,
+        "title": "Boundary Breach",
+        "topic": "Arrays & Loops",
+        "difficulty": "Intermediate",
+        "xpReward": 180,
+        "bugHunter": {
+          "prompt": "This loop reads past the end of a 4-element array, causing garbage values in sum. Patch the loop boundary.",
+          "lines": [
+            "#include <stdio.h>",
+            "",
+            "int main(void) {",
+            "    int nums[4] = {10, 20, 30, 40};",
+            "    int sum = 0;",
+            "    for (int i = 0; i <= 4; i++) {",
+            "        sum += nums[i];",
+            "    }",
+            "    printf(\"Sum: %d\\n\", sum);",
+            "    return 0;",
+            "}"
+          ],
+          "bugLineIndex": 5,
+          "bugLineHint": "Valid indices for nums[4] are 0, 1, 2, and 3.",
+          "brokenOutput": "Sum: 32867 (out-of-bounds read at nums[4])",
+          "expectedOutput": "Sum: 100",
+          "fixOptions": [
+            {
+              "id": "a",
+              "code": "    for (int i = 0; i < 4; i++) {",
+              "isCorrect": true,
+              "feedback": "Spot on! Iterating i < 4 visits indices 0 through 3 safely."
+            },
+            {
+              "id": "b",
+              "code": "    for (int i = 1; i <= 4; i++) {",
+              "isCorrect": false,
+              "feedback": "Starting at 1 skips nums[0] and still accesses nums[4] out of bounds."
+            },
+            {
+              "id": "c",
+              "code": "    for (int i = 0; i <= 4; i += 2) {",
+              "isCorrect": false,
+              "feedback": "Stepping by 2 skips elements and still reads nums[4]."
+            }
+          ],
+          "explanation": "A C array of size N is indexed from 0 to N - 1. Using i <= 4 causes an off-by-one out-of-bounds read at nums[4]."
+        }
+      },
+      {
+        "id": "bh-12",
+        "gameId": "bug-hunter",
+        "levelNumber": 12,
+        "title": "String Pointer Comparison",
+        "topic": "Strings & strcmp",
+        "difficulty": "Intermediate",
+        "xpReward": 190,
+        "bugHunter": {
+          "prompt": "Comparing a char buffer to a string literal with == compares memory addresses instead of characters.",
+          "lines": [
+            "#include <stdio.h>",
+            "#include <string.h>",
+            "",
+            "int main(void) {",
+            "    char cmd[10] = \"run\";",
+            "    if (cmd == \"run\") {",
+            "        printf(\"Running\\n\");",
+            "    }",
+            "    return 0;",
+            "}"
+          ],
+          "bugLineIndex": 5,
+          "bugLineHint": "Use a standard <string.h> function to compare string contents.",
+          "brokenOutput": "(Prints nothing — pointer addresses differ)",
+          "expectedOutput": "Running",
+          "fixOptions": [
+            {
+              "id": "a",
+              "code": "    if (strcmp(cmd, \"run\") == 0) {",
+              "isCorrect": true,
+              "feedback": "strcmp returns 0 when both strings have identical characters."
+            },
+            {
+              "id": "b",
+              "code": "    if (strcmp(cmd, \"run\")) {",
+              "isCorrect": false,
+              "feedback": "strcmp returns 0 on match, so omitting == 0 enters the branch only on mismatch!"
+            },
+            {
+              "id": "c",
+              "code": "    if (*cmd == \"run\") {",
+              "isCorrect": false,
+              "feedback": "*cmd is a single char, which cannot be compared to a char*."
+            }
+          ],
+          "explanation": "In C, == on strings compares memory addresses. Always use strcmp(a, b) == 0 to test lexical equality."
+        }
+      },
+      {
+        "id": "bh-13",
+        "gameId": "bug-hunter",
+        "levelNumber": 13,
+        "title": "Broken Pointer Swap",
+        "topic": "Pointers & Dereferencing",
+        "difficulty": "Intermediate",
+        "xpReward": 200,
+        "bugHunter": {
+          "prompt": "swap(&x, &y) leaves y unchanged and triggers a compiler warning. Find the pointer mistake.",
+          "lines": [
+            "#include <stdio.h>",
+            "",
+            "void swap(int *a, int *b) {",
+            "    int temp = *a;",
+            "    *a = *b;",
+            "    b = temp;",
+            "}",
+            "",
+            "int main(void) {",
+            "    int x = 3, y = 9;",
+            "    swap(&x, &y);",
+            "    printf(\"%d %d\\n\", x, y);",
+            "    return 0;",
+            "}"
+          ],
+          "bugLineIndex": 5,
+          "bugLineHint": "Are we modifying the pointer address b or the value stored at *b?",
+          "brokenOutput": "9 9 (y was never updated)",
+          "expectedOutput": "9 3",
+          "fixOptions": [
+            {
+              "id": "a",
+              "code": "    *b = temp;",
+              "isCorrect": true,
+              "feedback": "Dereferencing *b writes temp back into caller variable y."
+            },
+            {
+              "id": "b",
+              "code": "    &b = temp;",
+              "isCorrect": false,
+              "feedback": "&b is not an assignable lvalue."
+            },
+            {
+              "id": "c",
+              "code": "    *b = *a;",
+              "isCorrect": false,
+              "feedback": "*a was already overwritten with *b on the previous line."
+            }
+          ],
+          "explanation": "Assigning to b only changes the local pointer copy inside swap(). Dereferencing with *b = temp writes the saved value back to y in main()."
+        }
+      },
+      {
+        "id": "bh-14",
+        "gameId": "bug-hunter",
+        "levelNumber": 14,
+        "title": "Pass-by-Value Mutation",
+        "topic": "Function Parameters",
+        "difficulty": "Intermediate",
+        "xpReward": 210,
+        "bugHunter": {
+          "prompt": "boost(&hp) should increase hp by 25, but the function parameter takes a value instead of a pointer.",
+          "lines": [
+            "#include <stdio.h>",
+            "",
+            "void boost(int hp) { hp += 25; }",
+            "",
+            "int main(void) {",
+            "    int hp = 50;",
+            "    boost(&hp);",
+            "    printf(\"%d\\n\", hp);",
+            "    return 0;",
+            "}"
+          ],
+          "bugLineIndex": 2,
+          "bugLineHint": "Check the function signature of boost when main passes &hp.",
+          "brokenOutput": "error: incompatible pointer to integer conversion",
+          "expectedOutput": "75",
+          "fixOptions": [
+            {
+              "id": "a",
+              "code": "void boost(int *hp) { *hp += 25; }",
+              "isCorrect": true,
+              "feedback": "Accepting int *hp and dereferencing *hp updates the caller variable."
+            },
+            {
+              "id": "b",
+              "code": "void boost(int &hp) { hp += 25; }",
+              "isCorrect": false,
+              "feedback": "Pass-by-reference with & is C++, not valid C syntax."
+            },
+            {
+              "id": "c",
+              "code": "int boost(int hp) { return hp + 25; }",
+              "isCorrect": false,
+              "feedback": "Passing &hp to an int parameter still fails type-checking."
+            }
+          ],
+          "explanation": "C passes arguments by value. To mutate a variable inside another function, accept a pointer (int *hp) and dereference it (*hp)."
+        }
+      },
+      {
+        "id": "bh-15",
+        "gameId": "bug-hunter",
+        "levelNumber": 15,
+        "title": "Macro Expansion Trap",
+        "topic": "Preprocessor Macros",
+        "difficulty": "Intermediate",
+        "xpReward": 220,
+        "bugHunter": {
+          "prompt": "SQR(2 + 3) evaluates to 11 instead of 25 due to operator precedence after macro substitution.",
+          "lines": [
+            "#include <stdio.h>",
+            "#define SQR(x) x * x",
+            "",
+            "int main(void) {",
+            "    int v = SQR(2 + 3);",
+            "    printf(\"%d\\n\", v);",
+            "    return 0;",
+            "}"
+          ],
+          "bugLineIndex": 1,
+          "bugLineHint": "Macros substitute raw text before arithmetic evaluation—think about precedence when 2 + 3 replaces x.",
+          "brokenOutput": "11",
+          "expectedOutput": "25",
+          "fixOptions": [
+            {
+              "id": "a",
+              "code": "#define SQR(x) ((x) * (x))",
+              "isCorrect": true,
+              "feedback": "Wrapping both x occurrences and the whole expression guarantees safe precedence."
+            },
+            {
+              "id": "b",
+              "code": "#define SQR(x) (x * x)",
+              "isCorrect": false,
+              "feedback": "This still expands to (2 + 3 * 2 + 3) = 11."
+            },
+            {
+              "id": "c",
+              "code": "#define SQR(x) x ^ 2",
+              "isCorrect": false,
+              "feedback": "^ is bitwise XOR in C, not exponentiation."
+            }
+          ],
+          "explanation": "Preprocessor macros perform raw text substitution. Wrap every parameter and the outer macro body in parentheses: ((x) * (x))."
+        }
+      },
+      {
+        "id": "bh-16",
+        "gameId": "bug-hunter",
+        "levelNumber": 16,
+        "title": "Null Terminator Overflow",
+        "topic": "Strings & Buffers",
+        "difficulty": "Advanced",
+        "xpReward": 235,
+        "bugHunter": {
+          "prompt": "Copying a 4-letter word into buf causes a stack buffer overflow. Identify the undersized buffer line.",
+          "lines": [
+            "#include <stdio.h>",
+            "#include <string.h>",
+            "",
+            "int main(void) {",
+            "    char buf[4];",
+            "    strcpy(buf, \"code\");",
+            "    printf(\"%s\\n\", buf);",
+            "    return 0;",
+            "}"
+          ],
+          "bugLineIndex": 4,
+          "bugLineHint": "Remember that C strings require 1 extra byte for the \\0 terminator.",
+          "brokenOutput": "*** stack smashing detected ***",
+          "expectedOutput": "code",
+          "fixOptions": [
+            {
+              "id": "a",
+              "code": "    char buf[5];",
+              "isCorrect": true,
+              "feedback": "4 characters + 1 null byte \\0 = 5 bytes minimum!"
+            },
+            {
+              "id": "b",
+              "code": "    char buf[3];",
+              "isCorrect": false,
+              "feedback": "Shrinking the buffer makes the overflow worse."
+            },
+            {
+              "id": "c",
+              "code": "    char buf;",
+              "isCorrect": false,
+              "feedback": "A single char cannot hold a string."
+            }
+          ],
+          "explanation": "C string literals include a hidden trailing null character (\\0). Storing \"code\" requires 5 bytes: c, o, d, e, and \\0."
+        }
+      },
+      {
+        "id": "bh-17",
+        "gameId": "bug-hunter",
+        "levelNumber": 17,
+        "title": "Dereference vs Increment Precedence",
+        "topic": "Pointer Precedence",
+        "difficulty": "Advanced",
+        "xpReward": 245,
+        "bugHunter": {
+          "prompt": "This code intends to increment the value stored in count via ptr, but instead shifts the pointer address.",
+          "lines": [
+            "#include <stdio.h>",
+            "",
+            "int main(void) {",
+            "    int count = 10;",
+            "    int *ptr = &count;",
+            "    *ptr++;",
+            "    printf(\"%d\\n\", count);",
+            "    return 0;",
+            "}"
+          ],
+          "bugLineIndex": 5,
+          "bugLineHint": "Postfix ++ has higher precedence than dereference *.",
+          "brokenOutput": "10 (count was unchanged; ptr moved past count)",
+          "expectedOutput": "11",
+          "fixOptions": [
+            {
+              "id": "a",
+              "code": "    (*ptr)++;",
+              "isCorrect": true,
+              "feedback": "Parentheses force dereferencing first, then incrementing count."
+            },
+            {
+              "id": "b",
+              "code": "    *(ptr++);",
+              "isCorrect": false,
+              "feedback": "That still increments the pointer address first."
+            },
+            {
+              "id": "c",
+              "code": "    *ptr + 1;",
+              "isCorrect": false,
+              "feedback": "Evaluating *ptr + 1 does not store the result back into count."
+            }
+          ],
+          "explanation": "Postfix ++ binds tighter than unary *, so *ptr++ increments ptr rather than *ptr. Use (*ptr)++ to increment the pointee."
+        }
+      },
+      {
+        "id": "bh-18",
+        "gameId": "bug-hunter",
+        "levelNumber": 18,
+        "title": "Array Decay in sizeof",
+        "topic": "Pointers & Arrays",
+        "difficulty": "Advanced",
+        "xpReward": 255,
+        "bugHunter": {
+          "prompt": "len prints 2 (or 1) instead of 5 because sizeof is applied to a pointer variable instead of the original array.",
+          "lines": [
+            "#include <stdio.h>",
+            "",
+            "int main(void) {",
+            "    int items[5] = {1, 2, 3, 4, 5};",
+            "    int *ptr = items;",
+            "    int len = sizeof(ptr) / sizeof(ptr[0]);",
+            "    printf(\"%d\\n\", len);",
+            "    return 0;",
+            "}"
+          ],
+          "bugLineIndex": 5,
+          "bugLineHint": "Compare what sizeof measures on a pointer variable (ptr) versus the declared array identifier (items).",
+          "brokenOutput": "2 (pointer byte size / int byte size)",
+          "expectedOutput": "5",
+          "fixOptions": [
+            {
+              "id": "a",
+              "code": "    int len = sizeof(items) / sizeof(items[0]);",
+              "isCorrect": true,
+              "feedback": "Correct! Applying sizeof directly to the array identifier computes total array bytes (20 / 4 = 5)."
+            },
+            {
+              "id": "b",
+              "code": "    int len = sizeof(*ptr) / sizeof(ptr[0]);",
+              "isCorrect": false,
+              "feedback": "Both *ptr and ptr[0] have type int, so their ratio is always 1."
+            },
+            {
+              "id": "c",
+              "code": "    int len = sizeof(items);",
+              "isCorrect": false,
+              "feedback": "Without dividing by sizeof(items[0]), this stores total bytes (20) rather than element count (5)."
+            }
+          ],
+          "explanation": "An array decays to a pointer when assigned to int *ptr, so sizeof(ptr) measures the pointer size (4 or 8 bytes) instead of the whole array. Apply sizeof(items) / sizeof(items[0]) directly to the array (or pass its length explicitly into functions)."
+        }
+      },
+      {
+        "id": "bh-19",
+        "gameId": "bug-hunter",
+        "levelNumber": 19,
+        "title": "Use-After-Free Hazard",
+        "topic": "Dynamic Heap Memory",
+        "difficulty": "Advanced",
+        "xpReward": 270,
+        "bugHunter": {
+          "prompt": "This program frees heap memory before reading from the pointer, causing undefined use-after-free behavior.",
+          "lines": [
+            "#include <stdio.h>",
+            "#include <stdlib.h>",
+            "",
+            "int main(void) {",
+            "    int *p = malloc(sizeof(int));",
+            "    *p = 99;",
+            "    free(p); printf(\"%d\\n\", *p);",
+            "    return 0;",
+            "}"
+          ],
+          "bugLineIndex": 6,
+          "bugLineHint": "Think about the heap allocation lifetime: when is the memory owned by p still valid to read?",
+          "brokenOutput": "Undefined behavior / sanitizer use-after-free error",
+          "expectedOutput": "99",
+          "fixOptions": [
+            {
+              "id": "a",
+              "code": "    printf(\"%d\\n\", *p); free(p);",
+              "isCorrect": true,
+              "feedback": "Reading *p before calling free(p) keeps heap access completely valid."
+            },
+            {
+              "id": "b",
+              "code": "    p = NULL; printf(\"%d\\n\", *p);",
+              "isCorrect": false,
+              "feedback": "Setting p to NULL leaks memory and causes *p to segfault."
+            },
+            {
+              "id": "c",
+              "code": "    free(*p); printf(\"%d\\n\", *p);",
+              "isCorrect": false,
+              "feedback": "free expects a pointer address, not an int value."
+            }
+          ],
+          "explanation": "Never dereference a pointer after free(p). Always finish all reads/writes to heap memory before releasing it with free()."
+        }
+      },
+      {
+        "id": "bh-20",
+        "gameId": "bug-hunter",
+        "levelNumber": 20,
+        "title": "Bitwise Mask Precedence",
+        "topic": "Bitwise & Relational Operators",
+        "difficulty": "Advanced",
+        "xpReward": 290,
+        "bugHunter": {
+          "prompt": "Testing bit flag READ (0x04) fails because == has higher precedence than bitwise &. With flags = 0x06 (READ is set), this should print \"Readable\".",
+          "lines": [
+            "#include <stdio.h>",
+            "",
+            "int main(void) {",
+            "    int flags = 0x06;",
+            "    if (flags & 0x04 == 0x04) {",
+            "        printf(\"Readable\\n\");",
+            "    } else {",
+            "        printf(\"Not readable\\n\");",
+            "    }",
+            "    return 0;",
+            "}"
+          ],
+          "bugLineIndex": 4,
+          "bugLineHint": "In C operator precedence, == binds tighter than bitwise &. Check which sub-expression runs first.",
+          "brokenOutput": "Not readable (0x06 & (0x04 == 0x04) evaluates to 0x06 & 1 == 0)",
+          "expectedOutput": "Readable",
+          "fixOptions": [
+            {
+              "id": "a",
+              "code": "    if ((flags & 0x04) == 0x04) {",
+              "isCorrect": true,
+              "feedback": "Parentheses force the bitwise mask before comparing against 0x04."
+            },
+            {
+              "id": "b",
+              "code": "    if ((flags && 0x04) == 0x04) {",
+              "isCorrect": false,
+              "feedback": "Logical && yields boolean 1 instead of masking bit 0x04, so 1 == 0x04 is always false."
+            },
+            {
+              "id": "c",
+              "code": "    if ((flags | 0x04) == 0x04) {",
+              "isCorrect": false,
+              "feedback": "Bitwise OR preserves unrelated bits (0x06 | 0x04 == 0x06 != 0x04) instead of isolating bit 0x04."
+            }
+          ],
+          "explanation": "In C operator precedence, == binds tighter than &. Always wrap bitmask expressions in parentheses: (flags & MASK) == MASK."
+        }
+      }
+    ]
+  },
+  {
+    "id": "output-master",
+    "title": "Output Master",
+    "subtitle": "Predict Exact C Stdout Execution",
+    "category": "Tracing",
+    "description": "Trace variables, pointer aliases, recursion frames, and bitwise shifts mentally—then predict the exact terminal output before compiling.",
+    "howToPlay": "Read the C program carefully, type the exact stdout output (or select a candidate), and use step-by-step traces if you get stuck.",
+    "levels": [
+      {
+        "id": "om-1",
+        "gameId": "output-master",
+        "levelNumber": 1,
+        "title": "Operator Precedence",
+        "topic": "Arithmetic Evaluation",
+        "difficulty": "Beginner",
+        "xpReward": 100,
+        "outputMaster": {
+          "prompt": "Trace the arithmetic expression and enter the exact integer printed to stdout.",
+          "code": "#include <stdio.h>\n\nint main(void) {\n    int a = 4, b = 3;\n    int res = a + b * 2 - 1;\n    printf(\"%d\", res);\n    return 0;\n}",
+          "expectedOutput": "9",
+          "quickChoices": [
+            "9",
+            "13",
+            "10",
+            "7"
+          ],
+          "traceSteps": [
+            "Start with a = 4 and b = 3.",
+            "Evaluate multiplication (*) before addition (+) and subtraction (-): compute b * 2 first.",
+            "Substitute that product back into a + (...) - 1 and evaluate left to right."
+          ],
+          "explanation": "Multiplication (*) has higher precedence than + and -. So b * 2 evaluates to 6 first, then 4 + 6 - 1 equals 9."
+        }
+      },
+      {
+        "id": "om-2",
+        "gameId": "output-master",
+        "levelNumber": 2,
+        "title": "Quotient and Remainder",
+        "topic": "Division & Modulo",
+        "difficulty": "Beginner",
+        "xpReward": 110,
+        "outputMaster": {
+          "prompt": "Predict the two space-separated integers printed by integer division and modulo.",
+          "code": "#include <stdio.h>\n\nint main(void) {\n    int total = 17;\n    printf(\"%d %d\", total / 5, total % 5);\n    return 0;\n}",
+          "expectedOutput": "3 2",
+          "quickChoices": [
+            "3 2",
+            "3 4",
+            "2 3",
+            "3.4 2"
+          ],
+          "traceSteps": [
+            "total is an int, so total / 5 performs truncating integer division (drops the decimal part).",
+            "total % 5 returns what is left over after dividing 17 into whole groups of 5."
+          ],
+          "explanation": "Integer division discards the fractional part (17 / 5 = 3), while % returns the remainder (17 % 5 = 2)."
+        }
+      },
+      {
+        "id": "om-3",
+        "gameId": "output-master",
+        "levelNumber": 3,
+        "title": "Post-Increment Trace",
+        "topic": "Unary Operators",
+        "difficulty": "Beginner",
+        "xpReward": 120,
+        "outputMaster": {
+          "prompt": "Enter the exact two integers printed by printf (separated by a space).",
+          "code": "#include <stdio.h>\n\nint main(void) {\n    int x = 5;\n    int y = x++;\n    printf(\"%d %d\", x, y);\n    return 0;\n}",
+          "expectedOutput": "6 5",
+          "quickChoices": [
+            "6 5",
+            "5 5",
+            "6 6",
+            "5 6"
+          ],
+          "traceSteps": [
+            "x starts at 5 before line 5 executes.",
+            "Post-increment (x++) hands the original value of x to y, and increments x immediately afterward.",
+            "Pay attention to argument order in printf: x is printed first, then y."
+          ],
+          "explanation": "Post-increment (x++) returns the original value of x for the assignment to y (5), and then increments x to 6."
+        }
+      },
+      {
+        "id": "om-4",
+        "gameId": "output-master",
+        "levelNumber": 4,
+        "title": "Counting Loop Format",
+        "topic": "Basic for Loops",
+        "difficulty": "Beginner",
+        "xpReward": 125,
+        "outputMaster": {
+          "prompt": "Trace this beginner for-loop carefully—notice there is no space inside \"%d\".",
+          "code": "#include <stdio.h>\n\nint main(void) {\n    for (int i = 1; i <= 4; i++) {\n        printf(\"%d\", i);\n    }\n    return 0;\n}",
+          "expectedOutput": "1234",
+          "quickChoices": [
+            "1234",
+            "123",
+            "0123",
+            "1 2 3 4"
+          ],
+          "traceSteps": [
+            "i starts at 1 and stops after i <= 4 fails (so i visits 1, 2, 3, and 4).",
+            "printf(\"%d\", i) prints only the digits with no spaces or newlines between iterations."
+          ],
+          "explanation": "The loop runs for i = 1, 2, 3, 4. Since \"%d\" contains no whitespace, consecutive printf calls join into \"1234\"."
+        }
+      },
+      {
+        "id": "om-5",
+        "gameId": "output-master",
+        "levelNumber": 5,
+        "title": "Grade Ladder",
+        "topic": "If-Else Chains",
+        "difficulty": "Beginner",
+        "xpReward": 130,
+        "outputMaster": {
+          "prompt": "Determine which single character grade is printed for score = 74.",
+          "code": "#include <stdio.h>\n\nint main(void) {\n    int score = 74;\n    if (score >= 85) printf(\"A\");\n    else if (score >= 70) printf(\"B\");\n    else if (score >= 55) printf(\"C\");\n    else printf(\"D\");\n    return 0;\n}",
+          "expectedOutput": "B",
+          "quickChoices": [
+            "B",
+            "BC",
+            "A",
+            "C"
+          ],
+          "traceSteps": [
+            "Test the top condition first: is score (74) >= 85?",
+            "In an if / else-if ladder, once one branch is true, all later else-if branches are skipped."
+          ],
+          "explanation": "In an else-if chain, only the first matching branch (score >= 70 -> \"B\") executes and all remaining branches are skipped."
+        }
+      },
+      {
+        "id": "om-6",
+        "gameId": "output-master",
+        "levelNumber": 6,
+        "title": "Switch Fallthrough Trace",
+        "topic": "Switch Control Flow",
+        "difficulty": "Easy",
+        "xpReward": 140,
+        "outputMaster": {
+          "prompt": "Trace the switch statement carefully—notice which cases include break.",
+          "code": "#include <stdio.h>\n\nint main(void) {\n    int k = 2;\n    switch (k) {\n        case 1: printf(\"A\"); break;\n        case 2: printf(\"B\");\n        case 3: printf(\"C\"); break;\n        default: printf(\"D\");\n    }\n    return 0;\n}",
+          "expectedOutput": "BC",
+          "quickChoices": [
+            "BC",
+            "B",
+            "BCD",
+            "C"
+          ],
+          "traceSteps": [
+            "k = 2 enters directly at case 2.",
+            "Check whether case 2 ends with a break statement before case 3.",
+            "Execution stops only once it reaches break after case 3."
+          ],
+          "explanation": "Because case 2 lacks a break statement, control falls straight into case 3, printing \"BC\" before breaking."
+        }
+      },
+      {
+        "id": "om-7",
+        "gameId": "output-master",
+        "levelNumber": 7,
+        "title": "Filtered Accumulator",
+        "topic": "Loops & Modulo",
+        "difficulty": "Easy",
+        "xpReward": 150,
+        "outputMaster": {
+          "prompt": "Trace the for-loop and conditional accumulator to find the final printed sum.",
+          "code": "#include <stdio.h>\n\nint main(void) {\n    int sum = 0;\n    for (int i = 1; i <= 6; i++) {\n        if (i % 2 == 0) {\n            sum += i;\n        }\n    }\n    printf(\"%d\", sum);\n    return 0;\n}",
+          "expectedOutput": "12",
+          "quickChoices": [
+            "12",
+            "21",
+            "9",
+            "6"
+          ],
+          "traceSteps": [
+            "i iterates through integers 1, 2, 3, 4, 5, 6.",
+            "Only values satisfying i % 2 == 0 (even numbers) are added into sum.",
+            "Add those matching even values together starting from 0."
+          ],
+          "explanation": "The condition i % 2 == 0 selects only even integers from 1 to 6 (2, 4, 6), whose sum is 12."
+        }
+      },
+      {
+        "id": "om-8",
+        "gameId": "output-master",
+        "levelNumber": 8,
+        "title": "Halving Loop Counter",
+        "topic": "While Iteration",
+        "difficulty": "Easy",
+        "xpReward": 155,
+        "outputMaster": {
+          "prompt": "How many times does the while-loop halve n before stopping?",
+          "code": "#include <stdio.h>\n\nint main(void) {\n    int n = 10, count = 0;\n    while (n > 1) {\n        n /= 2;\n        count++;\n    }\n    printf(\"%d\", count);\n    return 0;\n}",
+          "expectedOutput": "3",
+          "quickChoices": [
+            "3",
+            "4",
+            "2",
+            "5"
+          ],
+          "traceSteps": [
+            "Start: n = 10, count = 0. Condition n > 1 is true.",
+            "After iteration 1: integer division 10 / 2 updates n to 5, count to 1.",
+            "Keep halving with integer division until n <= 1 and track how many times count increments."
+          ],
+          "explanation": "Integer division halves 10 -> 5 -> 2 -> 1 across 3 iterations before n > 1 becomes false."
+        }
+      },
+      {
+        "id": "om-9",
+        "gameId": "output-master",
+        "levelNumber": 9,
+        "title": "Ternary Evaluation",
+        "topic": "Conditional Operator",
+        "difficulty": "Easy",
+        "xpReward": 160,
+        "outputMaster": {
+          "prompt": "Evaluate the ternary expression ?: and enter the printed integer.",
+          "code": "#include <stdio.h>\n\nint main(void) {\n    int a = 8, b = 12;\n    int m = (a > b) ? a * 2 : b + 3;\n    printf(\"%d\", m);\n    return 0;\n}",
+          "expectedOutput": "15",
+          "quickChoices": [
+            "15",
+            "16",
+            "12",
+            "20"
+          ],
+          "traceSteps": [
+            "Evaluate the condition (a > b) using a = 8 and b = 12.",
+            "When false, the ternary expression evaluates only the expression after the colon (:)."
+          ],
+          "explanation": "Since 8 > 12 is false, the ternary operator selects the third operand (b + 3), yielding 15."
+        }
+      },
+      {
+        "id": "om-10",
+        "gameId": "output-master",
+        "levelNumber": 10,
+        "title": "ASCII Character Math",
+        "topic": "Character Arithmetic",
+        "difficulty": "Easy",
+        "xpReward": 165,
+        "outputMaster": {
+          "prompt": "Characters are stored as ASCII integers in C. Predict the printed character and integer.",
+          "code": "#include <stdio.h>\n\nint main(void) {\n    char c = 'A';\n    printf(\"%c %d\", c + 2, c - 'A');\n    return 0;\n}",
+          "expectedOutput": "C 0",
+          "quickChoices": [
+            "C 0",
+            "B 1",
+            "C 2",
+            "A 2"
+          ],
+          "traceSteps": [
+            "Uppercase ASCII letters are consecutive: adding 2 to 'A' shifts two letters forward in the alphabet.",
+            "Subtracting 'A' from c measures the offset of c relative to 'A'."
+          ],
+          "explanation": "Uppercase letters are contiguous in ASCII: 'A' + 2 equals 'C', and subtracting 'A' from itself produces 0."
+        }
+      },
+      {
+        "id": "om-11",
+        "gameId": "output-master",
+        "levelNumber": 11,
+        "title": "Skip with Continue",
+        "topic": "Loop Flow Control",
+        "difficulty": "Intermediate",
+        "xpReward": 180,
+        "outputMaster": {
+          "prompt": "Trace the sum when continue skips multiples of 3 between 1 and 7.",
+          "code": "#include <stdio.h>\n\nint main(void) {\n    int sum = 0;\n    for (int i = 1; i <= 7; i++) {\n        if (i % 3 == 0) continue;\n        sum += i;\n    }\n    printf(\"%d\", sum);\n    return 0;\n}",
+          "expectedOutput": "19",
+          "quickChoices": [
+            "19",
+            "28",
+            "9",
+            "12"
+          ],
+          "traceSteps": [
+            "Whenever i is divisible by 3 (such as 3 or 6), continue jumps straight to i++ and skips sum += i.",
+            "Sum all integers from 1 to 7 except multiples of 3."
+          ],
+          "explanation": "continue skips multiples of 3 (3 and 6) out of 1..7, leaving 1 + 2 + 4 + 5 + 7 = 19."
+        }
+      },
+      {
+        "id": "om-12",
+        "gameId": "output-master",
+        "levelNumber": 12,
+        "title": "2D Matrix Lookup",
+        "topic": "Multidimensional Arrays",
+        "difficulty": "Intermediate",
+        "xpReward": 190,
+        "outputMaster": {
+          "prompt": "Index into the 2x3 matrix carefully and sum the two selected elements.",
+          "code": "#include <stdio.h>\n\nint main(void) {\n    int m[2][3] = {\n        {1, 2, 3},\n        {4, 5, 6}\n    };\n    printf(\"%d\", m[1][0] + m[0][2]);\n    return 0;\n}",
+          "expectedOutput": "7",
+          "quickChoices": [
+            "7",
+            "5",
+            "8",
+            "6"
+          ],
+          "traceSteps": [
+            "C arrays are 0-indexed: row 0 is {1, 2, 3} and row 1 is {4, 5, 6}.",
+            "Locate m[1][0] (row 1, col 0) and m[0][2] (row 0, col 2), then add them."
+          ],
+          "explanation": "Rows and columns are 0-indexed: m[1][0] is 4 and m[0][2] is 3, giving 4 + 3 = 7."
+        }
+      },
+      {
+        "id": "om-13",
+        "gameId": "output-master",
+        "levelNumber": 13,
+        "title": "Pointer Aliasing",
+        "topic": "Pointers & Memory",
+        "difficulty": "Intermediate",
+        "xpReward": 200,
+        "outputMaster": {
+          "prompt": "Both p and q point to val. Predict the final value printed for val.",
+          "code": "#include <stdio.h>\n\nint main(void) {\n    int val = 10;\n    int *p = &val;\n    int *q = p;\n    *p += 5;\n    *q *= 2;\n    printf(\"%d\", val);\n    return 0;\n}",
+          "expectedOutput": "30",
+          "quickChoices": [
+            "30",
+            "25",
+            "15",
+            "20"
+          ],
+          "traceSteps": [
+            "p holds &val, and q copies that exact same address from p.",
+            "*p += 5 updates val first, and *q *= 2 then doubles the updated value at that shared address."
+          ],
+          "explanation": "Both pointers alias the same variable val in memory. Adding 5 makes it 15, then multiplying by 2 produces 30."
+        }
+      },
+      {
+        "id": "om-14",
+        "gameId": "output-master",
+        "levelNumber": 14,
+        "title": "Static Variable Persistence",
+        "topic": "Storage Classes",
+        "difficulty": "Intermediate",
+        "xpReward": 210,
+        "outputMaster": {
+          "prompt": "Predict the three space-separated values returned by consecutive calls to tick().",
+          "code": "#include <stdio.h>\n\nint tick(void) {\n    static int c = 0;\n    c += 2;\n    return c;\n}\n\nint main(void) {\n    int a = tick();\n    int b = tick();\n    int c = tick();\n    printf(\"%d %d %d\", a, b, c);\n    return 0;\n}",
+          "expectedOutput": "2 4 6",
+          "quickChoices": [
+            "2 4 6",
+            "2 2 2",
+            "0 2 4",
+            "6 4 2"
+          ],
+          "traceSteps": [
+            "static int c = 0 runs only once when the program starts, NOT every time tick() is called.",
+            "Each call adds 2 to the preserved value of c and returns the new value in sequence."
+          ],
+          "explanation": "A static local variable preserves its state between function calls instead of resetting on each invocation."
+        }
+      },
+      {
+        "id": "om-15",
+        "gameId": "output-master",
+        "levelNumber": 15,
+        "title": "String Pointer Offset",
+        "topic": "Pointer Arithmetic & Strings",
+        "difficulty": "Intermediate",
+        "xpReward": 220,
+        "outputMaster": {
+          "prompt": "Adding 4 to a char array pointer shifts the starting character printed by %s.",
+          "code": "#include <stdio.h>\n\nint main(void) {\n    char s[] = \"CODEQUEST\";\n    printf(\"%s\", s + 4);\n    return 0;\n}",
+          "expectedOutput": "QUEST",
+          "quickChoices": [
+            "QUEST",
+            "CODE",
+            "EQUEST",
+            "T"
+          ],
+          "traceSteps": [
+            "Count 0-based indices of \"CODEQUEST\": index 0 is 'C', 1 is 'O', 2 is 'D', 3 is 'E'.",
+            "s + 4 evaluates to the address of s[4], so %s prints from index 4 to the null terminator."
+          ],
+          "explanation": "s + 4 computes the address of s[4], so printf(\"%s\", s + 4) prints from \"Q\" to the end: \"QUEST\"."
+        }
+      },
+      {
+        "id": "om-16",
+        "gameId": "output-master",
+        "levelNumber": 16,
+        "title": "Recursive Unwind",
+        "topic": "Recursion & Call Stack",
+        "difficulty": "Advanced",
+        "xpReward": 235,
+        "outputMaster": {
+          "prompt": "Unwind the recursive call stack for f(6) and enter the returned result.",
+          "code": "#include <stdio.h>\n\nint f(int n) {\n    if (n <= 1) return 1;\n    return n + f(n - 2);\n}\n\nint main(void) {\n    printf(\"%d\", f(6));\n    return 0;\n}",
+          "expectedOutput": "13",
+          "quickChoices": [
+            "13",
+            "12",
+            "21",
+            "11"
+          ],
+          "traceSteps": [
+            "Expand recursive calls down by steps of 2: f(6) -> f(4) -> f(2) -> f(0).",
+            "Check the base case carefully: when n = 0, does n <= 1 return 0 or 1?",
+            "Add the unwinding terms back up from f(0) to f(6)."
+          ],
+          "explanation": "Because f(0) satisfies n <= 1 and returns 1, f(6) evaluates to 6 + 4 + 2 + 1 = 13."
+        }
+      },
+      {
+        "id": "om-17",
+        "gameId": "output-master",
+        "levelNumber": 17,
+        "title": "Bitwise Masking",
+        "topic": "Bitwise Operators",
+        "difficulty": "Advanced",
+        "xpReward": 245,
+        "outputMaster": {
+          "prompt": "Evaluate the left shift and bitwise OR operations to predict the unsigned output.",
+          "code": "#include <stdio.h>\n\nint main(void) {\n    unsigned int m = 5;\n    m = (m << 2) | 3;\n    printf(\"%u\", m);\n    return 0;\n}",
+          "expectedOutput": "23",
+          "quickChoices": [
+            "23",
+            "20",
+            "19",
+            "13"
+          ],
+          "traceSteps": [
+            "Convert m = 5 into binary (0101).",
+            "Left-shifting by 2 bits (m << 2) multiplies by 2^2 (adding two 0 bits on the right).",
+            "Bitwise OR with 3 (binary 0011) sets the lowest two bits to 1."
+          ],
+          "explanation": "Shifting 5 left by 2 bits multiplies by 4 (5 << 2 = 20). Bitwise OR with 3 (binary 11) sets the lowest two bits: 20 + 3 = 23."
+        }
+      },
+      {
+        "id": "om-18",
+        "gameId": "output-master",
+        "levelNumber": 18,
+        "title": "Pointer Stepping Over Array",
+        "topic": "Pointer Arithmetic",
+        "difficulty": "Advanced",
+        "xpReward": 255,
+        "outputMaster": {
+          "prompt": "Track where pointer p lands inside the integer array and predict the two printed numbers.",
+          "code": "#include <stdio.h>\n\nint main(void) {\n    int a[] = {10, 20, 30, 40};\n    int *p = a + 1;\n    printf(\"%d %d\", *p, *(p + 2));\n    return 0;\n}",
+          "expectedOutput": "20 40",
+          "quickChoices": [
+            "20 40",
+            "10 30",
+            "20 30",
+            "11 13"
+          ],
+          "traceSteps": [
+            "a decays to &a[0], so p = a + 1 advances 1 int element to &a[1].",
+            "From p (&a[1]), stepping p + 2 moves 2 more int elements forward in array a."
+          ],
+          "explanation": "Pointer arithmetic scales automatically by sizeof(int): p = a + 1 points to index 1 (20), and p + 2 points to index 3 (40)."
+        }
+      },
+      {
+        "id": "om-19",
+        "gameId": "output-master",
+        "levelNumber": 19,
+        "title": "Bitwise XOR Swap",
+        "topic": "Bitwise XOR Identities",
+        "difficulty": "Advanced",
+        "xpReward": 270,
+        "outputMaster": {
+          "prompt": "Trace the three bitwise XOR assignments and predict the final values of x and y.",
+          "code": "#include <stdio.h>\n\nint main(void) {\n    int x = 6, y = 11;\n    x ^= y;\n    y ^= x;\n    x ^= y;\n    printf(\"%d %d\", x, y);\n    return 0;\n}",
+          "expectedOutput": "11 6",
+          "quickChoices": [
+            "11 6",
+            "6 11",
+            "0 11",
+            "13 6"
+          ],
+          "traceSteps": [
+            "Recall the XOR self-inverse identity: A ^ B ^ B = A and A ^ A = 0.",
+            "Line 1 sets x = 6 ^ 11. Substituting into line 2 gives y = 11 ^ (6 ^ 11).",
+            "Evaluate line 3 using the new y to see how the two values end up."
+          ],
+          "explanation": "Because XOR is self-inverse (A ^ B ^ B = A), three sequential XOR steps swap two distinct integers without a temporary variable."
+        }
+      },
+      {
+        "id": "om-20",
+        "gameId": "output-master",
+        "levelNumber": 20,
+        "title": "Struct Pointer Mutation",
+        "topic": "Structs & Pointers",
+        "difficulty": "Advanced",
+        "xpReward": 290,
+        "outputMaster": {
+          "prompt": "Compute the final total returned after mutating the struct through pointer ptr.",
+          "code": "#include <stdio.h>\n\nstruct Item {\n    int qty;\n    int price;\n};\n\nint main(void) {\n    struct Item it = {3, 10};\n    struct Item *ptr = &it;\n    ptr->price += 5;\n    printf(\"%d\", it.qty * it.price);\n    return 0;\n}",
+          "expectedOutput": "45",
+          "quickChoices": [
+            "45",
+            "30",
+            "35",
+            "18"
+          ],
+          "traceSteps": [
+            "it initializes with qty = 3 and price = 10.",
+            "ptr holds &it, so mutating ptr->price modifies it.price directly in memory.",
+            "Multiply the unchanged it.qty by the updated it.price."
+          ],
+          "explanation": "ptr points to struct it, so ptr->price += 5 updates it.price to 15. Multiplying 3 * 15 outputs 45."
+        }
+      }
+    ]
+  },
+  {
+    "id": "code-jumble",
+    "title": "Code Jumble",
+    "subtitle": "Reconstruct Scrambled C Functions",
+    "category": "Syntax & Logic",
+    "description": "Every statement of a working C algorithm has been shuffled out of order. Reassemble the execution sequence so variables initialize and compute properly.",
+    "howToPlay": "Add scrambled lines into the program editor in exact execution order, or reorder them with the Up/Down controls, then Verify Order.",
+    "levels": [
+      {
+        "id": "cj-1",
+        "gameId": "code-jumble",
+        "levelNumber": 1,
+        "title": "Rectangle Metrics",
+        "topic": "Sequential Computation",
+        "difficulty": "Beginner",
+        "xpReward": 100,
+        "codeJumble": {
+          "prompt": "Arrange the statements in top-to-bottom dependency order to compute semiperimeter, then full perimeter (20) of a 6x4 rectangle.",
+          "correctLines": [
+            "int w = 6, h = 4;",
+            "int semi = w + h;",
+            "int perim = 2 * semi;",
+            "printf(\"%d\", perim);"
+          ],
+          "hintFirstLine": "Every variable in C must be declared and given a value before another line can read it.",
+          "simulatedOutput": "20",
+          "explanation": "Variables must be declared and initialized in dependency order: w and h first, then semi, then perim, and finally printf."
+        }
+      },
+      {
+        "id": "cj-2",
+        "gameId": "code-jumble",
+        "levelNumber": 2,
+        "title": "Clean Variable Swap",
+        "topic": "Assignment Order",
+        "difficulty": "Beginner",
+        "xpReward": 110,
+        "codeJumble": {
+          "prompt": "Order these 5 C statements to swap the values of a and b without losing either value and print \"20 10\".",
+          "correctLines": [
+            "int a = 10, b = 20;",
+            "int temp = a;",
+            "a = b;",
+            "b = temp;",
+            "printf(\"%d %d\", a, b);"
+          ],
+          "hintFirstLine": "Save one value into temp before overwriting it, and only print after both variables are swapped.",
+          "simulatedOutput": "20 10",
+          "explanation": "You must preserve a inside temp before overwriting a = b, then assign b = temp before printing."
+        }
+      },
+      {
+        "id": "cj-3",
+        "gameId": "code-jumble",
+        "levelNumber": 3,
+        "title": "Parity Branching",
+        "topic": "If-Else Structure",
+        "difficulty": "Beginner",
+        "xpReward": 120,
+        "codeJumble": {
+          "prompt": "Order the lines to test whether n is even or odd and print the result.",
+          "correctLines": [
+            "int n = 7;",
+            "if (n % 2 == 0)",
+            "    printf(\"Even\");",
+            "else",
+            "    printf(\"Odd\");"
+          ],
+          "hintFirstLine": "Declare n first, then pair the if-condition with the outcome that matches true (Even) vs false (Odd).",
+          "simulatedOutput": "Odd",
+          "explanation": "An if-else statement checks the boolean expression first, executes the true body (\"Even\"), and falls to else (\"Odd\") when false."
+        }
+      },
+      {
+        "id": "cj-4",
+        "gameId": "code-jumble",
+        "levelNumber": 4,
+        "title": "Temperature Converter",
+        "topic": "Floating-Point Expressions",
+        "difficulty": "Beginner",
+        "xpReward": 125,
+        "codeJumble": {
+          "prompt": "Reassemble the Celsius-to-Fahrenheit conversion inside main().",
+          "correctLines": [
+            "double c = 25.0;",
+            "double f = (c * 9.0 / 5.0) + 32.0;",
+            "printf(\"%.1f\", f);",
+            "return 0;"
+          ],
+          "hintFirstLine": "Follow the standard C flow: input data -> formula computation -> output -> function exit status.",
+          "simulatedOutput": "77.0",
+          "explanation": "Compute c, transform it into f, print f with %.1f, and exit cleanly with return 0."
+        }
+      },
+      {
+        "id": "cj-5",
+        "gameId": "code-jumble",
+        "levelNumber": 5,
+        "title": "Summation Loop",
+        "topic": "For-Loop Structure",
+        "difficulty": "Beginner",
+        "xpReward": 130,
+        "codeJumble": {
+          "prompt": "Arrange the lines to compute the sum of 1 through 5 (15) and print the result.",
+          "correctLines": [
+            "int sum = 0;",
+            "for (int i = 1; i <= 5; i++) {",
+            "    sum += i;",
+            "}",
+            "printf(\"Total: %d\", sum);"
+          ],
+          "hintFirstLine": "The accumulator must be initialized before the loop begins and printed only after the closing brace.",
+          "simulatedOutput": "Total: 15",
+          "explanation": "Initialize sum = 0 prior to the loop, accumulate sum += i inside the braces, close the loop, and then print sum."
+        }
+      },
+      {
+        "id": "cj-6",
+        "gameId": "code-jumble",
+        "levelNumber": 6,
+        "title": "Factorial Builder",
+        "topic": "Multiplicative Loops",
+        "difficulty": "Easy",
+        "xpReward": 140,
+        "codeJumble": {
+          "prompt": "Arrange the loop to compute 5! (120) and display it.",
+          "correctLines": [
+            "int n = 5, fact = 1;",
+            "for (int i = 1; i <= n; i++) {",
+            "    fact *= i;",
+            "}",
+            "printf(\"Fact: %d\", fact);"
+          ],
+          "hintFirstLine": "Seed your product accumulator outside the loop, multiply inside the braces, then print after.",
+          "simulatedOutput": "Fact: 120",
+          "explanation": "Factorial starts at 1 and multiplies sequentially from 1 to n inside the loop body."
+        }
+      },
+      {
+        "id": "cj-7",
+        "gameId": "code-jumble",
+        "levelNumber": 7,
+        "title": "Countdown Sequence",
+        "topic": "While Loops",
+        "difficulty": "Easy",
+        "xpReward": 150,
+        "codeJumble": {
+          "prompt": "Order the while-loop statements to print \"3 2 1 \".",
+          "correctLines": [
+            "int t = 3;",
+            "while (t > 0) {",
+            "    printf(\"%d \", t);",
+            "    t--;",
+            "}"
+          ],
+          "hintFirstLine": "Watch the relative order inside the loop: printing t must happen before decrementing so \"3\" appears first.",
+          "simulatedOutput": "3 2 1 ",
+          "explanation": "Printing before t-- outputs 3, 2, and 1 before t hits 0 and terminates the while condition."
+        }
+      },
+      {
+        "id": "cj-8",
+        "gameId": "code-jumble",
+        "levelNumber": 8,
+        "title": "Safe Division Guard",
+        "topic": "Defensive Conditionals",
+        "difficulty": "Easy",
+        "xpReward": 155,
+        "codeJumble": {
+          "prompt": "Protect integer division from dividing by zero by ordering these 6 lines.",
+          "correctLines": [
+            "int a = 20, b = 4;",
+            "if (b == 0) {",
+            "    printf(\"Div by zero\");",
+            "} else {",
+            "    printf(\"%d\", a / b);",
+            "}"
+          ],
+          "hintFirstLine": "Notice which printf belongs in the zero-divisor error branch versus the \"} else {\" safe division branch.",
+          "simulatedOutput": "5",
+          "explanation": "Always validate divisor b != 0 before performing a / b to prevent runtime traps."
+        }
+      },
+      {
+        "id": "cj-9",
+        "gameId": "code-jumble",
+        "levelNumber": 9,
+        "title": "Leap Year Classifier",
+        "topic": "Compound Boolean Rules",
+        "difficulty": "Easy",
+        "xpReward": 160,
+        "codeJumble": {
+          "prompt": "Assemble the leap year check for y = 2024.",
+          "correctLines": [
+            "int y = 2024;",
+            "int leap = (y % 4 == 0 && y % 100 != 0) || (y % 400 == 0);",
+            "if (leap)",
+            "    printf(\"Leap\");",
+            "else printf(\"Common\");"
+          ],
+          "hintFirstLine": "The predicate expression depends on y, and the conditional depends on that computed flag.",
+          "simulatedOutput": "Leap",
+          "explanation": "Computing the compound leap-year predicate before branching keeps the conditional clean and readable."
+        }
+      },
+      {
+        "id": "cj-10",
+        "gameId": "code-jumble",
+        "levelNumber": 10,
+        "title": "Power of Two Loop",
+        "topic": "Exponential Doubling",
+        "difficulty": "Easy",
+        "xpReward": 165,
+        "codeJumble": {
+          "prompt": "Order these lines to compute 2^4 (16) using repeated doubling.",
+          "correctLines": [
+            "int p = 1;",
+            "for (int k = 0; k < 4; k++) {",
+            "    p *= 2;",
+            "}",
+            "printf(\"%d\", p);"
+          ],
+          "hintFirstLine": "Start p at 2^0 before entering the loop, and output p only after all 4 iterations finish.",
+          "simulatedOutput": "16",
+          "explanation": "Starting at 1 and multiplying by 2 four times yields 2 -> 4 -> 8 -> 16."
+        }
+      },
+      {
+        "id": "cj-11",
+        "gameId": "code-jumble",
+        "levelNumber": 11,
+        "title": "Array Maximum Finder",
+        "topic": "Arrays & Conditionals",
+        "difficulty": "Intermediate",
+        "xpReward": 180,
+        "codeJumble": {
+          "prompt": "Reconstruct the C routine that scans an array and prints the largest element.",
+          "correctLines": [
+            "int arr[4] = {14, 42, 7, 29};",
+            "int max = arr[0];",
+            "for (int i = 1; i < 4; i++) {",
+            "    if (arr[i] > max) max = arr[i];",
+            "}",
+            "printf(\"Max: %d\", max);"
+          ],
+          "hintFirstLine": "Seed max from the existing array before scanning the remaining indices.",
+          "simulatedOutput": "Max: 42",
+          "explanation": "Seeding max = arr[0] lets the loop begin at index 1 and update max whenever a larger value is seen."
+        }
+      },
+      {
+        "id": "cj-12",
+        "gameId": "code-jumble",
+        "levelNumber": 12,
+        "title": "Two-Pointer Reversal",
+        "topic": "Two-Pointer Technique",
+        "difficulty": "Intermediate",
+        "xpReward": 190,
+        "codeJumble": {
+          "prompt": "Order the statements to reverse an array in-place using left and right indices.",
+          "correctLines": [
+            "int left = 0, right = n - 1;",
+            "while (left < right) {",
+            "    int tmp = arr[left];",
+            "    arr[left] = arr[right];",
+            "    arr[right] = tmp;",
+            "    left++; right--;",
+            "}"
+          ],
+          "hintFirstLine": "Notice the swap cycle inside the loop: save left -> copy right into left -> restore tmp into right -> shrink bounds.",
+          "simulatedOutput": "Array reversed in O(n) time",
+          "explanation": "Start left at 0 and right at n - 1, swap elements while left < right, and move both pointers inward each iteration."
+        }
+      },
+      {
+        "id": "cj-13",
+        "gameId": "code-jumble",
+        "levelNumber": 13,
+        "title": "Vowel Counter",
+        "topic": "String Traversal",
+        "difficulty": "Intermediate",
+        "xpReward": 200,
+        "codeJumble": {
+          "prompt": "Reassemble the loop that counts lowercase vowels (a, e, i) inside string s.",
+          "correctLines": [
+            "int count = 0;",
+            "for (int i = 0; s[i] != '\\0'; i++) {",
+            "    char ch = s[i];",
+            "    if (ch == 'a' || ch == 'e' || ch == 'i') count++;",
+            "}",
+            "printf(\"%d\", count);"
+          ],
+          "hintFirstLine": "Inside the string-traversal loop, extract s[i] into ch before testing ch against vowel literals.",
+          "simulatedOutput": "Vowel count printed",
+          "explanation": "Traversing until s[i] != '\\0' visits every character in a C string safely."
+        }
+      },
+      {
+        "id": "cj-14",
+        "gameId": "code-jumble",
+        "levelNumber": 14,
+        "title": "Euclidean GCD",
+        "topic": "Number Theory Loops",
+        "difficulty": "Intermediate",
+        "xpReward": 210,
+        "codeJumble": {
+          "prompt": "Order Euclid’s algorithm to compute the greatest common divisor of 48 and 18.",
+          "correctLines": [
+            "int a = 48, b = 18;",
+            "while (b != 0) {",
+            "    int rem = a % b;",
+            "    a = b;",
+            "    b = rem;",
+            "}",
+            "printf(\"GCD: %d\", a);"
+          ],
+          "hintFirstLine": "Inside the loop, compute the remainder while original a and b are intact, then shift variables left.",
+          "simulatedOutput": "GCD: 6",
+          "explanation": "Each iteration replaces (a, b) with (b, a % b) until b reaches 0, leaving the GCD in a."
+        }
+      },
+      {
+        "id": "cj-15",
+        "gameId": "code-jumble",
+        "levelNumber": 15,
+        "title": "Early-Exit Linear Search",
+        "topic": "Search & Break",
+        "difficulty": "Intermediate",
+        "xpReward": 220,
+        "codeJumble": {
+          "prompt": "Arrange the linear search snippet that stops immediately once key is found.",
+          "correctLines": [
+            "int idx = -1;",
+            "for (int i = 0; i < n; i++) {",
+            "    if (arr[i] == key) { idx = i; break; }",
+            "}",
+            "printf(\"Found at %d\", idx);"
+          ],
+          "hintFirstLine": "Set the not-found sentinel before scanning, then report idx after the loop completes or breaks.",
+          "simulatedOutput": "Found at index (or -1)",
+          "explanation": "Defaulting idx = -1 handles missing keys cleanly, while break exits the loop immediately upon a match."
+        }
+      },
+      {
+        "id": "cj-16",
+        "gameId": "code-jumble",
+        "levelNumber": 16,
+        "title": "Binary Search Kernel",
+        "topic": "Divide & Conquer",
+        "difficulty": "Advanced",
+        "xpReward": 235,
+        "codeJumble": {
+          "prompt": "Reassemble the core loop of a C binary search function on a sorted array.",
+          "correctLines": [
+            "int lo = 0, hi = n - 1;",
+            "while (lo <= hi) {",
+            "    int mid = lo + (hi - lo) / 2;",
+            "    if (arr[mid] == target) return mid;",
+            "    if (arr[mid] < target) lo = mid + 1;",
+            "    else hi = mid - 1;",
+            "}"
+          ],
+          "hintFirstLine": "Each iteration calculates the midpoint first, checks equality first, and then narrows either lo or hi.",
+          "simulatedOutput": "Target found in O(log n)",
+          "explanation": "Binary search halves the search window on every step by computing mid safely and adjusting lo or hi."
+        }
+      },
+      {
+        "id": "cj-17",
+        "gameId": "code-jumble",
+        "levelNumber": 17,
+        "title": "Selection Sort Kernel",
+        "topic": "Sorting Algorithms",
+        "difficulty": "Advanced",
+        "xpReward": 245,
+        "codeJumble": {
+          "prompt": "Order the nested loops and swap of an in-place Selection Sort.",
+          "correctLines": [
+            "for (int i = 0; i < n - 1; i++) {",
+            "    int minIdx = i;",
+            "    for (int j = i + 1; j < n; j++)",
+            "        if (arr[j] < arr[minIdx]) minIdx = j;",
+            "    int tmp = arr[i]; arr[i] = arr[minIdx]; arr[minIdx] = tmp;",
+            "}"
+          ],
+          "hintFirstLine": "The outer loop fixes slot i, the inner scan locates the smallest element, and the swap happens only after the inner scan finishes.",
+          "simulatedOutput": "Array sorted ascending",
+          "explanation": "Selection sort finds the minimum element index in the unsorted suffix and swaps it into position i."
+        }
+      },
+      {
+        "id": "cj-18",
+        "gameId": "code-jumble",
+        "levelNumber": 18,
+        "title": "Safe Heap Buffer Lifecycle",
+        "topic": "Dynamic Allocation",
+        "difficulty": "Advanced",
+        "xpReward": 255,
+        "codeJumble": {
+          "prompt": "Order the allocation, NULL check, initialization, print, and free lifecycle.",
+          "correctLines": [
+            "int *buf = malloc(n * sizeof(int));",
+            "if (!buf) return 1;",
+            "for (int i = 0; i < n; i++) buf[i] = i * 2;",
+            "printf(\"%d\", buf[n - 1]);",
+            "free(buf);"
+          ],
+          "hintFirstLine": "Validate the pointer immediately after allocation and never read from the buffer after freeing it.",
+          "simulatedOutput": "Heap buffer allocated and freed cleanly",
+          "explanation": "Always verify malloc did not return NULL before writing to the heap, and call free() after reading."
+        }
+      },
+      {
+        "id": "cj-19",
+        "gameId": "code-jumble",
+        "levelNumber": 19,
+        "title": "Linked List Sum Traversal",
+        "topic": "Linked Data Structures",
+        "difficulty": "Advanced",
+        "xpReward": 270,
+        "codeJumble": {
+          "prompt": "Order the pointer traversal that sums all node values in a singly linked list.",
+          "correctLines": [
+            "int total = 0; struct Node *cur = head;",
+            "while (cur != NULL) {",
+            "    total += cur->val;",
+            "    cur = cur->next;",
+            "}",
+            "printf(\"%d\", total);"
+          ],
+          "hintFirstLine": "Inside the traversal loop, read the current node payload before moving cur to the next node.",
+          "simulatedOutput": "Linked list total printed",
+          "explanation": "Reading cur->val before advancing cur = cur->next prevents skipping the head or dereferencing NULL."
+        }
+      },
+      {
+        "id": "cj-20",
+        "gameId": "code-jumble",
+        "levelNumber": 20,
+        "title": "Brian Kernighan Bit Count",
+        "topic": "Bitwise Algorithms",
+        "difficulty": "Advanced",
+        "xpReward": 290,
+        "codeJumble": {
+          "prompt": "Reassemble the classic algorithm that counts 1-bits by clearing the lowest set bit each step.",
+          "correctLines": [
+            "unsigned int x = 29; int bits = 0;",
+            "while (x != 0) {",
+            "    x = x & (x - 1);",
+            "    bits++;",
+            "}",
+            "printf(\"Bits: %d\", bits);"
+          ],
+          "hintFirstLine": "While non-zero bits remain, strip one set bit per iteration and tally it before printing the final count.",
+          "simulatedOutput": "Bits: 4",
+          "explanation": "x & (x - 1) clears the rightmost 1-bit in O(number of set bits) iterations. 29 (11101) has 4 set bits."
+        }
+      }
+    ]
+  },
+  {
+    "id": "missing-code",
+    "title": "Missing Code",
+    "subtitle": "Complete Crucial C Syntax Keystones",
+    "category": "Syntax & Logic",
+    "description": "Fill in missing operators, format specifiers, pointer tokens, and memory keywords inside partial C implementations to pass unit assertions.",
+    "howToPlay": "Select an empty slot in the code block and click the matching token from the bank (or click filled slots to clear them), then Compile & Run.",
+    "levels": [
+      {
+        "id": "mc-1",
+        "gameId": "missing-code",
+        "levelNumber": 1,
+        "title": "Parity Detector",
+        "topic": "Modulo & Equality",
+        "difficulty": "Beginner",
+        "xpReward": 100,
+        "missingCode": {
+          "prompt": "Complete the condition so even numbers print \"EVEN\" and odd numbers print \"ODD\".",
+          "codeLines": [
+            [
+              "int n = 18;"
+            ],
+            [
+              "if (n ",
+              {
+                "blankId": "b1"
+              },
+              " 2 ",
+              {
+                "blankId": "b2"
+              },
+              " 0) {"
+            ],
+            [
+              "    printf(\"EVEN\");"
+            ],
+            [
+              "} else {"
+            ],
+            [
+              "    printf(\"ODD\");"
+            ],
+            [
+              "}"
+            ]
+          ],
+          "blanks": [
+            {
+              "id": "b1",
+              "correctToken": "%",
+              "label": "Remainder operator"
+            },
+            {
+              "id": "b2",
+              "correctToken": "==",
+              "label": "Equality check"
+            }
+          ],
+          "tokenBank": [
+            "%",
+            "/",
+            "==",
+            "=",
+            "!=",
+            "&&"
+          ],
+          "hint": "Check the division remainder when dividing by 2, and remember C uses a double-symbol operator to compare equality (not assignment).",
+          "testCaseDescription": "Input: n = 18",
+          "expectedOutput": "EVEN",
+          "explanation": "The modulo operator (%) yields the remainder of n / 2. Checking n % 2 == 0 identifies even numbers."
+        }
+      },
+      {
+        "id": "mc-2",
+        "gameId": "missing-code",
+        "levelNumber": 2,
+        "title": "Integer Output Print",
+        "topic": "printf Basics",
+        "difficulty": "Beginner",
+        "xpReward": 110,
+        "missingCode": {
+          "prompt": "Fill in the missing format specifier and variable to print \"Points: 85\".",
+          "codeLines": [
+            [
+              "int pts = 85;"
+            ],
+            [
+              "printf(\"Points: ",
+              {
+                "blankId": "b1"
+              },
+              "\", ",
+              {
+                "blankId": "b2"
+              },
+              ");"
+            ]
+          ],
+          "blanks": [
+            {
+              "id": "b1",
+              "correctToken": "%d",
+              "label": "Decimal int specifier"
+            },
+            {
+              "id": "b2",
+              "correctToken": "pts",
+              "label": "Variable argument"
+            }
+          ],
+          "tokenBank": [
+            "%d",
+            "%s",
+            "%f",
+            "pts",
+            "&pts",
+            "85"
+          ],
+          "hint": "printf expects a signed-integer placeholder inside the quotes and the variable value itself (not its address) as the second argument.",
+          "testCaseDescription": "Input: pts = 85",
+          "expectedOutput": "Points: 85",
+          "explanation": "%d formats a signed int value, and passing pts supplies the integer value to printf."
+        }
+      },
+      {
+        "id": "mc-3",
+        "gameId": "missing-code",
+        "levelNumber": 3,
+        "title": "Inclusive Range Check",
+        "topic": "Relational & Logical Operators",
+        "difficulty": "Beginner",
+        "xpReward": 120,
+        "missingCode": {
+          "prompt": "Verify that score is between 0 and 100 inclusive.",
+          "codeLines": [
+            [
+              "int score = 75;"
+            ],
+            [
+              "if (score ",
+              {
+                "blankId": "b1"
+              },
+              " 0 ",
+              {
+                "blankId": "b2"
+              },
+              " score <= 100) {"
+            ],
+            [
+              "    printf(\"VALID\");"
+            ],
+            [
+              "}"
+            ]
+          ],
+          "blanks": [
+            {
+              "id": "b1",
+              "correctToken": ">=",
+              "label": "Lower bound operator"
+            },
+            {
+              "id": "b2",
+              "correctToken": "&&",
+              "label": "Logical AND"
+            }
+          ],
+          "tokenBank": [
+            ">=",
+            ">",
+            "&&",
+            "||",
+            "==",
+            "<="
+          ],
+          "hint": "Inclusive lower bounds allow 0 itself, and both boundary comparisons must hold at the same time.",
+          "testCaseDescription": "Input: score = 75",
+          "expectedOutput": "VALID",
+          "explanation": "Inclusive range [0, 100] requires score >= 0 AND (&&) score <= 100."
+        }
+      },
+      {
+        "id": "mc-4",
+        "gameId": "missing-code",
+        "levelNumber": 4,
+        "title": "Post-Test Do-While",
+        "topic": "do-while Loops",
+        "difficulty": "Beginner",
+        "xpReward": 125,
+        "missingCode": {
+          "prompt": "Complete the do-while loop so the body runs at least once even when x is 0.",
+          "codeLines": [
+            [
+              "int x = 0;"
+            ],
+            [
+              {
+                "blankId": "b1"
+              },
+              " {"
+            ],
+            [
+              "    printf(\"%d\", x);"
+            ],
+            [
+              "    x++;"
+            ],
+            [
+              "} ",
+              {
+                "blankId": "b2"
+              },
+              " (x < 0);"
+            ]
+          ],
+          "blanks": [
+            {
+              "id": "b1",
+              "correctToken": "do",
+              "label": "Loop start keyword"
+            },
+            {
+              "id": "b2",
+              "correctToken": "while",
+              "label": "Condition keyword"
+            }
+          ],
+          "tokenBank": [
+            "do",
+            "while",
+            "for",
+            "if",
+            "until"
+          ],
+          "hint": "C’s post-test loop begins with a short 2-letter keyword before the opening brace and ends with the trailing condition check.",
+          "testCaseDescription": "Input: x = 0",
+          "expectedOutput": "0",
+          "explanation": "A do-while loop evaluates its condition after executing the body once, printing 0 before exiting."
+        }
+      },
+      {
+        "id": "mc-5",
+        "gameId": "missing-code",
+        "levelNumber": 5,
+        "title": "Reading a Character",
+        "topic": "scanf & Characters",
+        "difficulty": "Beginner",
+        "xpReward": 130,
+        "missingCode": {
+          "prompt": "Complete scanf to read a single character into variable ch safely.",
+          "codeLines": [
+            [
+              "char ch;"
+            ],
+            [
+              "scanf(\" ",
+              {
+                "blankId": "b1"
+              },
+              "\", ",
+              {
+                "blankId": "b2"
+              },
+              ");"
+            ],
+            [
+              "printf(\"%c\", ch);"
+            ]
+          ],
+          "blanks": [
+            {
+              "id": "b1",
+              "correctToken": "%c",
+              "label": "Char format specifier"
+            },
+            {
+              "id": "b2",
+              "correctToken": "&ch",
+              "label": "Address of ch"
+            }
+          ],
+          "tokenBank": [
+            "%c",
+            "%s",
+            "%d",
+            "&ch",
+            "ch",
+            "*ch"
+          ],
+          "hint": "Match the char specifier inside scanf with the pointer (memory address) where scanf should store the input.",
+          "testCaseDescription": "Input: 'Q'",
+          "expectedOutput": "Q",
+          "explanation": "%c reads a single char and &ch passes its memory address to scanf."
+        }
+      },
+      {
+        "id": "mc-6",
+        "gameId": "missing-code",
+        "levelNumber": 6,
+        "title": "Factorial Accumulator",
+        "topic": "Loops & Compound Operators",
+        "difficulty": "Easy",
+        "xpReward": 140,
+        "missingCode": {
+          "prompt": "Complete the factorial calculation for n = 5 so it prints 120.",
+          "codeLines": [
+            [
+              "int n = 5, fact = ",
+              {
+                "blankId": "b1"
+              },
+              ";"
+            ],
+            [
+              "for (int i = 1; i <= n; i++) {"
+            ],
+            [
+              "    fact ",
+              {
+                "blankId": "b2"
+              },
+              " i;"
+            ],
+            [
+              "}"
+            ],
+            [
+              "printf(\"%d\", fact);"
+            ]
+          ],
+          "blanks": [
+            {
+              "id": "b1",
+              "correctToken": "1",
+              "label": "Multiplicative identity"
+            },
+            {
+              "id": "b2",
+              "correctToken": "*=",
+              "label": "Compound multiply"
+            }
+          ],
+          "tokenBank": [
+            "0",
+            "1",
+            "+=",
+            "*=",
+            "/=",
+            "n"
+          ],
+          "hint": "Starting a product at 0 keeps every multiplication stuck at 0; choose the neutral starting number and compound multiply assignment.",
+          "testCaseDescription": "Input: n = 5",
+          "expectedOutput": "120",
+          "explanation": "A product accumulator must start at 1 (starting at 0 would keep it 0 forever) and multiply each i using *=. "
+        }
+      },
+      {
+        "id": "mc-7",
+        "gameId": "missing-code",
+        "levelNumber": 7,
+        "title": "Array Element Boost",
+        "topic": "Array Indexing",
+        "difficulty": "Easy",
+        "xpReward": 150,
+        "missingCode": {
+          "prompt": "Increase the third element (30) of array a by 15 so it prints 45.",
+          "codeLines": [
+            [
+              "int a[4] = {10, 20, 30, 40};"
+            ],
+            [
+              "a",
+              {
+                "blankId": "b1"
+              },
+              " ",
+              {
+                "blankId": "b2"
+              },
+              " 15;"
+            ],
+            [
+              "printf(\"%d\", a[2]);"
+            ]
+          ],
+          "blanks": [
+            {
+              "id": "b1",
+              "correctToken": "[2]",
+              "label": "Third element index"
+            },
+            {
+              "id": "b2",
+              "correctToken": "+=",
+              "label": "Add-assign operator"
+            }
+          ],
+          "tokenBank": [
+            "[2]",
+            "[3]",
+            "+=",
+            "=",
+            "==",
+            "[1]"
+          ],
+          "hint": "Remember C arrays start at index 0, and look closely at which operator adds 15 to the existing element value.",
+          "testCaseDescription": "Target: a[2] = 45",
+          "expectedOutput": "45",
+          "explanation": "Because C arrays are 0-indexed, the third element is a[2]. Using += adds 15 to its existing value 30."
+        }
+      },
+      {
+        "id": "mc-8",
+        "gameId": "missing-code",
+        "levelNumber": 8,
+        "title": "Switch Default Fallback",
+        "topic": "Switch Statements",
+        "difficulty": "Easy",
+        "xpReward": 155,
+        "missingCode": {
+          "prompt": "Complete the switch header and fallback label for unmatched codes.",
+          "codeLines": [
+            [
+              "int code = 9;"
+            ],
+            [
+              {
+                "blankId": "b1"
+              },
+              " (code) {"
+            ],
+            [
+              "    case 1: printf(\"OK\"); break;"
+            ],
+            [
+              "    ",
+              {
+                "blankId": "b2"
+              },
+              ": printf(\"UNKNOWN\");"
+            ],
+            [
+              "}"
+            ]
+          ],
+          "blanks": [
+            {
+              "id": "b1",
+              "correctToken": "switch",
+              "label": "Multi-branch keyword"
+            },
+            {
+              "id": "b2",
+              "correctToken": "default",
+              "label": "Fallback label"
+            }
+          ],
+          "tokenBank": [
+            "switch",
+            "match",
+            "default",
+            "else",
+            "case"
+          ],
+          "hint": "C uses standard multi-way dispatch keywords rather than \"match\" or \"else\" inside switch blocks.",
+          "testCaseDescription": "Input: code = 9",
+          "expectedOutput": "UNKNOWN",
+          "explanation": "switch dispatches on integer value code, and default handles any value not matched by a case."
+        }
+      },
+      {
+        "id": "mc-9",
+        "gameId": "missing-code",
+        "levelNumber": 9,
+        "title": "Early Loop Exit",
+        "topic": "break Keyword",
+        "difficulty": "Easy",
+        "xpReward": 160,
+        "missingCode": {
+          "prompt": "Stop the loop immediately as soon as target 7 is found, or leave idx as -1.",
+          "codeLines": [
+            [
+              "int arr[4] = {3, 7, 9, 7};"
+            ],
+            [
+              "int idx = ",
+              {
+                "blankId": "b1"
+              },
+              ";"
+            ],
+            [
+              "for (int i = 0; i < 4; i++) {"
+            ],
+            [
+              "    if (arr[i] == 7) { idx = i; ",
+              {
+                "blankId": "b2"
+              },
+              "; }"
+            ],
+            [
+              "}"
+            ],
+            [
+              "printf(\"%d\", idx);"
+            ]
+          ],
+          "blanks": [
+            {
+              "id": "b1",
+              "correctToken": "-1",
+              "label": "Not-found sentinel"
+            },
+            {
+              "id": "b2",
+              "correctToken": "break",
+              "label": "Exit loop keyword"
+            }
+          ],
+          "tokenBank": [
+            "-1",
+            "0",
+            "break",
+            "continue",
+            "return"
+          ],
+          "hint": "Index 0 could be a valid match position, so initialize idx with a sentinel impossible index and exit the loop without skipping printf.",
+          "testCaseDescription": "Find first index of 7",
+          "expectedOutput": "1",
+          "explanation": "Using break stops at the first occurrence (index 1) rather than continuing to index 3."
+        }
+      },
+      {
+        "id": "mc-10",
+        "gameId": "missing-code",
+        "levelNumber": 10,
+        "title": "Floating-Point Ratio",
+        "topic": "Type Casting",
+        "difficulty": "Easy",
+        "xpReward": 165,
+        "missingCode": {
+          "prompt": "Cast wins before dividing so 3 / 4 prints \"0.75\".",
+          "codeLines": [
+            [
+              "int wins = 3, games = 4;"
+            ],
+            [
+              "double rate = ",
+              {
+                "blankId": "b1"
+              },
+              "wins / games;"
+            ],
+            [
+              "printf(\"",
+              {
+                "blankId": "b2"
+              },
+              "\", rate);"
+            ]
+          ],
+          "blanks": [
+            {
+              "id": "b1",
+              "correctToken": "(double)",
+              "label": "Floating-point cast"
+            },
+            {
+              "id": "b2",
+              "correctToken": "%.2f",
+              "label": "Two-decimal specifier"
+            }
+          ],
+          "tokenBank": [
+            "(double)",
+            "(int)",
+            "%.2f",
+            "%d",
+            "%c"
+          ],
+          "hint": "Promote one integer operand to floating-point before division runs, then format rate to two decimal places.",
+          "testCaseDescription": "Input: 3 / 4",
+          "expectedOutput": "0.75",
+          "explanation": "(double)wins promotes the division to floating-point, and %.2f formats 0.75 cleanly."
+        }
+      },
+      {
+        "id": "mc-11",
+        "gameId": "missing-code",
+        "levelNumber": 11,
+        "title": "Address & Dereference",
+        "topic": "Pointers",
+        "difficulty": "Intermediate",
+        "xpReward": 180,
+        "missingCode": {
+          "prompt": "Complete the function call and dereference to double x in-place to 14.",
+          "codeLines": [
+            [
+              "void dbl(int *p) { ",
+              {
+                "blankId": "b1"
+              },
+              "p *= 2; }"
+            ],
+            [
+              "int main(void) {"
+            ],
+            [
+              "    int x = 7;"
+            ],
+            [
+              "    dbl(",
+              {
+                "blankId": "b2"
+              },
+              "x);"
+            ],
+            [
+              "    printf(\"%d\", x);"
+            ],
+            [
+              "}"
+            ]
+          ],
+          "blanks": [
+            {
+              "id": "b1",
+              "correctToken": "*",
+              "label": "Dereference operator"
+            },
+            {
+              "id": "b2",
+              "correctToken": "&",
+              "label": "Address-of operator"
+            }
+          ],
+          "tokenBank": [
+            "*",
+            "&",
+            "->",
+            "%",
+            "int"
+          ],
+          "hint": "Inside dbl(), access the pointee value stored at p; at the call site, pass the memory location of x.",
+          "testCaseDescription": "Input: x = 7",
+          "expectedOutput": "14",
+          "explanation": "Pass the memory address of x using &x, then dereference inside dbl() with *p to modify x directly."
+        }
+      },
+      {
+        "id": "mc-12",
+        "gameId": "missing-code",
+        "levelNumber": 12,
+        "title": "Manual String Length",
+        "topic": "C Strings",
+        "difficulty": "Intermediate",
+        "xpReward": 190,
+        "missingCode": {
+          "prompt": "Complete the custom strlen loop to count characters up to the null terminator.",
+          "codeLines": [
+            [
+              "char s[] = \"Quest\";"
+            ],
+            [
+              "int len = 0;"
+            ],
+            [
+              "while (s[len] ",
+              {
+                "blankId": "b1"
+              },
+              " ",
+              {
+                "blankId": "b2"
+              },
+              ") {"
+            ],
+            [
+              "    len++;"
+            ],
+            [
+              "}"
+            ],
+            [
+              "printf(\"%d\", len);"
+            ]
+          ],
+          "blanks": [
+            {
+              "id": "b1",
+              "correctToken": "!=",
+              "label": "Not equal"
+            },
+            {
+              "id": "b2",
+              "correctToken": "'\\0'",
+              "label": "Null character"
+            }
+          ],
+          "tokenBank": [
+            "!=",
+            "==",
+            "'\\0'",
+            "NULL",
+            "0",
+            "++"
+          ],
+          "hint": "The loop should keep running while the current char s[len] has not reached C’s string-ending character literal.",
+          "testCaseDescription": "Input: s = \"Quest\"",
+          "expectedOutput": "5",
+          "explanation": "Every C string terminates with the null character '\\0'. Looping while s[len] != '\\0' counts all 5 characters."
+        }
+      },
+      {
+        "id": "mc-13",
+        "gameId": "missing-code",
+        "levelNumber": 13,
+        "title": "Bounded String Copy",
+        "topic": "Safe String Buffers",
+        "difficulty": "Intermediate",
+        "xpReward": 200,
+        "missingCode": {
+          "prompt": "Use bounded copy and sizeof to avoid overflowing dst[8].",
+          "codeLines": [
+            [
+              "char dst[8];"
+            ],
+            [
+              {
+                "blankId": "b1"
+              },
+              "(dst, \"Code\", ",
+              {
+                "blankId": "b2"
+              },
+              "(dst) - 1);"
+            ],
+            [
+              "dst[sizeof(dst) - 1] = '\\0';"
+            ],
+            [
+              "printf(\"%s\", dst);"
+            ]
+          ],
+          "blanks": [
+            {
+              "id": "b1",
+              "correctToken": "strncpy",
+              "label": "Bounded copy function"
+            },
+            {
+              "id": "b2",
+              "correctToken": "sizeof",
+              "label": "Compile-time size operator"
+            }
+          ],
+          "tokenBank": [
+            "strncpy",
+            "strcpy",
+            "sizeof",
+            "strlen",
+            "malloc"
+          ],
+          "hint": "Choose the length-bounded string copy function, and measure the destination buffer capacity rather than an uninitialized string length.",
+          "testCaseDescription": "Copy \"Code\" safely",
+          "expectedOutput": "Code",
+          "explanation": "strncpy limits characters copied using sizeof(dst) - 1, leaving room for the explicit null terminator."
+        }
+      },
+      {
+        "id": "mc-14",
+        "gameId": "missing-code",
+        "levelNumber": 14,
+        "title": "Read-Only Array Parameter",
+        "topic": "const Correctness",
+        "difficulty": "Intermediate",
+        "xpReward": 210,
+        "missingCode": {
+          "prompt": "Mark the array parameter read-only and pass its element count safely.",
+          "codeLines": [
+            [
+              "int sum(",
+              {
+                "blankId": "b1"
+              },
+              " int *arr, ",
+              {
+                "blankId": "b2"
+              },
+              " n) {"
+            ],
+            [
+              "    int s = 0;"
+            ],
+            [
+              "    for (int i = 0; i < n; i++) s += arr[i];"
+            ],
+            [
+              "    return s;"
+            ],
+            [
+              "}"
+            ]
+          ],
+          "blanks": [
+            {
+              "id": "b1",
+              "correctToken": "const",
+              "label": "Immutable qualifier"
+            },
+            {
+              "id": "b2",
+              "correctToken": "int",
+              "label": "Count parameter type"
+            }
+          ],
+          "tokenBank": [
+            "const",
+            "static",
+            "int",
+            "void",
+            "char"
+          ],
+          "hint": "Prevent the function from mutating array elements through the pointer, and match the length parameter type to loop counter i.",
+          "testCaseDescription": "Signature for read-only sum",
+          "expectedOutput": "Compiles with const protection",
+          "explanation": "Using const int *arr prevents accidental mutation of caller array elements inside sum()."
+        }
+      },
+      {
+        "id": "mc-15",
+        "gameId": "missing-code",
+        "levelNumber": 15,
+        "title": "Typedef Struct Alias",
+        "topic": "Structs & typedef",
+        "difficulty": "Intermediate",
+        "xpReward": 220,
+        "missingCode": {
+          "prompt": "Create a Point type alias and access its y field using dot notation.",
+          "codeLines": [
+            [
+              {
+                "blankId": "b1"
+              },
+              " struct { int x; int y; } ",
+              {
+                "blankId": "b2"
+              },
+              ";"
+            ],
+            [
+              "Point p = {3, 8};"
+            ],
+            [
+              "printf(\"%d\", p",
+              {
+                "blankId": "b3"
+              },
+              "y);"
+            ]
+          ],
+          "blanks": [
+            {
+              "id": "b1",
+              "correctToken": "typedef",
+              "label": "Type alias keyword"
+            },
+            {
+              "id": "b2",
+              "correctToken": "Point",
+              "label": "Alias identifier"
+            },
+            {
+              "id": "b3",
+              "correctToken": ".",
+              "label": "Direct member operator"
+            }
+          ],
+          "tokenBank": [
+            "typedef",
+            "struct",
+            "Point",
+            ".",
+            "->",
+            "&"
+          ],
+          "hint": "Line 2 declares Point p directly without repeating \"struct\", and p is a value (not a pointer) on line 3.",
+          "testCaseDescription": "Output p.y for {3, 8}",
+          "expectedOutput": "8",
+          "explanation": "typedef lets you declare Point p directly without repeating struct, and direct structs use the dot (.) operator."
+        }
+      },
+      {
+        "id": "mc-16",
+        "gameId": "missing-code",
+        "levelNumber": 16,
+        "title": "Heap Node Allocation",
+        "topic": "Structs & Dynamic Memory",
+        "difficulty": "Advanced",
+        "xpReward": 235,
+        "missingCode": {
+          "prompt": "Allocate a Node struct on the heap, set its value to 42, and release memory cleanly.",
+          "codeLines": [
+            [
+              "Node *n = (Node *)",
+              {
+                "blankId": "b1"
+              },
+              "(sizeof(Node));"
+            ],
+            [
+              "n",
+              {
+                "blankId": "b2"
+              },
+              "val = 42;"
+            ],
+            [
+              "printf(\"%d\", n->val);"
+            ],
+            [
+              {
+                "blankId": "b3"
+              },
+              "(n);"
+            ]
+          ],
+          "blanks": [
+            {
+              "id": "b1",
+              "correctToken": "malloc",
+              "label": "Heap allocator"
+            },
+            {
+              "id": "b2",
+              "correctToken": "->",
+              "label": "Pointer member access"
+            },
+            {
+              "id": "b3",
+              "correctToken": "free",
+              "label": "Deallocator"
+            }
+          ],
+          "tokenBank": [
+            "malloc",
+            "free",
+            "->",
+            ".",
+            "sizeof",
+            "calloc"
+          ],
+          "hint": "Notice the single size argument (so not calloc), n is a pointer to a struct, and every heap allocation needs cleanup.",
+          "testCaseDescription": "Allocate -> Assign 42 -> Print -> Free",
+          "expectedOutput": "42",
+          "explanation": "Use malloc(sizeof(Node)) to allocate heap memory, -> to access struct fields via a pointer, and free(n) to prevent memory leaks."
+        }
+      },
+      {
+        "id": "mc-17",
+        "gameId": "missing-code",
+        "levelNumber": 17,
+        "title": "Safe Realloc Resize",
+        "topic": "Heap Resizing",
+        "difficulty": "Advanced",
+        "xpReward": 245,
+        "missingCode": {
+          "prompt": "Resize heap array arr safely using a temporary pointer before reassigning.",
+          "codeLines": [
+            [
+              "int *tmp = ",
+              {
+                "blankId": "b1"
+              },
+              "(arr, 10 * sizeof(int));"
+            ],
+            [
+              "if (tmp != ",
+              {
+                "blankId": "b2"
+              },
+              ") {"
+            ],
+            [
+              "    arr = tmp;"
+            ],
+            [
+              "}"
+            ]
+          ],
+          "blanks": [
+            {
+              "id": "b1",
+              "correctToken": "realloc",
+              "label": "Heap resize function"
+            },
+            {
+              "id": "b2",
+              "correctToken": "NULL",
+              "label": "Null pointer constant"
+            }
+          ],
+          "tokenBank": [
+            "realloc",
+            "malloc",
+            "NULL",
+            "0",
+            "free",
+            "calloc"
+          ],
+          "hint": "Use the standard function that takes an existing pointer plus the new byte size, then verify it did not return an invalid pointer constant.",
+          "testCaseDescription": "Prevent losing arr on realloc failure",
+          "expectedOutput": "Resized safely without leak",
+          "explanation": "Assigning realloc directly to arr overwrites the original pointer with NULL on failure. Always check tmp != NULL first."
+        }
+      },
+      {
+        "id": "mc-18",
+        "gameId": "missing-code",
+        "levelNumber": 18,
+        "title": "Function Pointer Callback",
+        "topic": "Function Pointers",
+        "difficulty": "Advanced",
+        "xpReward": 255,
+        "missingCode": {
+          "prompt": "Declare a function pointer op and bind it to add so op(4, 6) returns 10.",
+          "codeLines": [
+            [
+              "#include <stdio.h>"
+            ],
+            [
+              "int add(int a, int b) { return a + b; }"
+            ],
+            [
+              "int main(void) {"
+            ],
+            [
+              "    int ",
+              {
+                "blankId": "b1"
+              },
+              "(int, int) = ",
+              {
+                "blankId": "b2"
+              },
+              ";"
+            ],
+            [
+              "    printf(\"%d\", op(4, 6));"
+            ],
+            [
+              "    return 0;"
+            ],
+            [
+              "}"
+            ]
+          ],
+          "blanks": [
+            {
+              "id": "b1",
+              "correctToken": "(*op)",
+              "label": "Function pointer declarator"
+            },
+            {
+              "id": "b2",
+              "correctToken": "add",
+              "label": "Target function"
+            }
+          ],
+          "tokenBank": [
+            "(*op)",
+            "*op",
+            "add",
+            "add()",
+            "->"
+          ],
+          "hint": "Without parentheses around the pointer name, int *op(...) would declare a function returning int*. Assign the function name without calling it.",
+          "testCaseDescription": "Call add via function pointer",
+          "expectedOutput": "10",
+          "explanation": "Parentheses around (*op) are essential: int (*op)(int, int) declares a pointer to a function returning int."
+        }
+      },
+      {
+        "id": "mc-19",
+        "gameId": "missing-code",
+        "levelNumber": 19,
+        "title": "Bit Flag Clearing",
+        "topic": "Bitwise Manipulation",
+        "difficulty": "Advanced",
+        "xpReward": 270,
+        "missingCode": {
+          "prompt": "Clear bit 2 (0x04) inside flags while keeping all other bits untouched.",
+          "codeLines": [
+            [
+              "unsigned int flags = 0x07;"
+            ],
+            [
+              "flags ",
+              {
+                "blankId": "b1"
+              },
+              " ",
+              {
+                "blankId": "b2"
+              },
+              "0x04;"
+            ],
+            [
+              "printf(\"%u\", flags);"
+            ]
+          ],
+          "blanks": [
+            {
+              "id": "b1",
+              "correctToken": "&=",
+              "label": "Bitwise AND-assign"
+            },
+            {
+              "id": "b2",
+              "correctToken": "~",
+              "label": "Bitwise NOT (invert)"
+            }
+          ],
+          "tokenBank": [
+            "&=",
+            "|=",
+            "~",
+            "!",
+            "^="
+          ],
+          "hint": "To turn off a specific bit while keeping other bits intact, mask with AND and invert all bits of 0x04 (bitwise NOT, not logical !).",
+          "testCaseDescription": "0x07 (111) clear 0x04 (100) -> 3",
+          "expectedOutput": "3",
+          "explanation": "Combining &= with bitwise invert (~) creates a mask with 0 at the target bit and 1s everywhere else: flags &= ~0x04."
+        }
+      },
+      {
+        "id": "mc-20",
+        "gameId": "missing-code",
+        "levelNumber": 20,
+        "title": "Generic Void Pointer Cast",
+        "topic": "Generic Pointers",
+        "difficulty": "Advanced",
+        "xpReward": 290,
+        "missingCode": {
+          "prompt": "Cast the generic void* pointer back to int* and dereference it to print 55.",
+          "codeLines": [
+            [
+              "int val = 55;"
+            ],
+            [
+              "void *raw = &val;"
+            ],
+            [
+              "int out = ",
+              {
+                "blankId": "b1"
+              },
+              "(",
+              {
+                "blankId": "b2"
+              },
+              ")raw;"
+            ],
+            [
+              "printf(\"%d\", out);"
+            ]
+          ],
+          "blanks": [
+            {
+              "id": "b1",
+              "correctToken": "*",
+              "label": "Dereference operator"
+            },
+            {
+              "id": "b2",
+              "correctToken": "int *",
+              "label": "Typed pointer cast"
+            }
+          ],
+          "tokenBank": [
+            "*",
+            "&",
+            "int *",
+            "void *",
+            "int"
+          ],
+          "hint": "First cast raw to a typed pointer inside the parentheses, then dereference the cast expression on the outside to read the int value.",
+          "testCaseDescription": "Dereference void* as int",
+          "expectedOutput": "55",
+          "explanation": "A void* cannot be dereferenced directly in C. Cast it to (int *) first, then apply * to read the stored int."
+        }
+      }
+    ]
+  },
+  {
+    "id": "algorithm-escape",
+    "title": "Algorithm Escape",
+    "subtitle": "Program the Beacon Out of the Grid",
+    "category": "Algorithms",
+    "description": "Write compact C-style control programs using loops, turns, and wall sensors to guide your autonomous beacon across data keys and into the exit portal.",
+    "howToPlay": "Add instructions to your program queue. Click a Repeat block to append inner steps inside it, then press Run Program to watch step-by-step execution.",
+    "levels": [
+      {
+        "id": "ae-1",
+        "gameId": "algorithm-escape",
+        "levelNumber": 1,
+        "title": "First Corridor",
+        "topic": "Sequential Control",
+        "difficulty": "Beginner",
+        "xpReward": 100,
+        "algorithmEscape": {
+          "prompt": "Guide the beacon from (0, 2) to the Exit Portal at (3, 4) around the barrier walls.",
+          "gridSize": 5,
+          "start": {
+            "x": 0,
+            "y": 2,
+            "dir": "E"
+          },
+          "exit": {
+            "x": 3,
+            "y": 4
+          },
+          "walls": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 2,
+              "y": 1
+            },
+            {
+              "x": 3,
+              "y": 1
+            },
+            {
+              "x": 1,
+              "y": 3
+            },
+            {
+              "x": 2,
+              "y": 3
+            }
+          ],
+          "keys": [],
+          "parInstructions": 4,
+          "maxInstructions": 10,
+          "allowedCommands": [
+            "move",
+            "turn_left",
+            "turn_right",
+            "repeat_2",
+            "repeat_3"
+          ],
+          "hint": "Follow the clear middle lane East until column 3, then pivot South into the exit column. Group consecutive moves inside a repeat block.",
+          "explanation": "Sequential instructions execute top-to-bottom. Using repeat(3) { move(); } compresses 3 identical calls into a single loop block."
+        }
+      },
+      {
+        "id": "ae-2",
+        "gameId": "algorithm-escape",
+        "levelNumber": 2,
+        "title": "Corner Pivot",
+        "topic": "Cardinal Turning",
+        "difficulty": "Beginner",
+        "xpReward": 110,
+        "algorithmEscape": {
+          "prompt": "Travel North up the left lane, pivot East, and enter the Exit Portal at (4, 1).",
+          "gridSize": 5,
+          "start": {
+            "x": 1,
+            "y": 4,
+            "dir": "N"
+          },
+          "exit": {
+            "x": 4,
+            "y": 1
+          },
+          "walls": [
+            {
+              "x": 2,
+              "y": 2
+            },
+            {
+              "x": 3,
+              "y": 2
+            },
+            {
+              "x": 2,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 3
+            },
+            {
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "keys": [],
+          "parInstructions": 3,
+          "maxInstructions": 10,
+          "allowedCommands": [
+            "move",
+            "turn_left",
+            "turn_right",
+            "repeat_2",
+            "repeat_3"
+          ],
+          "hint": "Notice both legs of this L-shaped route have the same step count—compress each straight segment with a single repeat block.",
+          "explanation": "Pairing repeat_3 blocks with a single 90-degree turn traverses long L-shaped corridors cleanly."
+        }
+      },
+      {
+        "id": "ae-3",
+        "gameId": "algorithm-escape",
+        "levelNumber": 3,
+        "title": "U-Bend Channel",
+        "topic": "Multi-Turn Navigation",
+        "difficulty": "Beginner",
+        "xpReward": 120,
+        "algorithmEscape": {
+          "prompt": "Navigate down the left channel, round the barrier, and ascend to the Exit Portal at (2, 0).",
+          "gridSize": 5,
+          "start": {
+            "x": 0,
+            "y": 0,
+            "dir": "S"
+          },
+          "exit": {
+            "x": 2,
+            "y": 0
+          },
+          "walls": [
+            {
+              "x": 1,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 1,
+              "y": 2
+            },
+            {
+              "x": 3,
+              "y": 0
+            },
+            {
+              "x": 3,
+              "y": 1
+            },
+            {
+              "x": 3,
+              "y": 2
+            }
+          ],
+          "keys": [],
+          "parInstructions": 5,
+          "maxInstructions": 12,
+          "allowedCommands": [
+            "move",
+            "turn_left",
+            "turn_right",
+            "repeat_2",
+            "repeat_3"
+          ],
+          "hint": "Clear the bottom of the vertical divider first, cross below it, then reverse from South to North up the center lane.",
+          "explanation": "Two consecutive left turns reverse direction from South to North around a central divider."
+        }
+      },
+      {
+        "id": "ae-4",
+        "gameId": "algorithm-escape",
+        "levelNumber": 4,
+        "title": "Gatekeeper Key",
+        "topic": "State Preconditions",
+        "difficulty": "Beginner",
+        "xpReward": 125,
+        "algorithmEscape": {
+          "prompt": "Collect the Data Key at (4, 4) to unlock the Exit Portal at (4, 0).",
+          "gridSize": 5,
+          "start": {
+            "x": 0,
+            "y": 4,
+            "dir": "E"
+          },
+          "exit": {
+            "x": 4,
+            "y": 0
+          },
+          "walls": [
+            {
+              "x": 2,
+              "y": 0
+            },
+            {
+              "x": 2,
+              "y": 1
+            },
+            {
+              "x": 2,
+              "y": 2
+            },
+            {
+              "x": 2,
+              "y": 3
+            }
+          ],
+          "keys": [
+            {
+              "x": 4,
+              "y": 4
+            }
+          ],
+          "parInstructions": 5,
+          "maxInstructions": 12,
+          "allowedCommands": [
+            "move",
+            "turn_left",
+            "turn_right",
+            "repeat_2",
+            "repeat_3"
+          ],
+          "hint": "A 4-step leg does not fit a single repeat_3 block—combine two smaller repeat blocks to reach the bottom-right corner key, then ascend.",
+          "explanation": "Reaching 4 steps with repeat_2 + repeat_2 keeps instruction count low without exceeding the block budget."
+        }
+      },
+      {
+        "id": "ae-5",
+        "gameId": "algorithm-escape",
+        "levelNumber": 5,
+        "title": "Staircase Loop",
+        "topic": "Patterned Iteration",
+        "difficulty": "Beginner",
+        "xpReward": 130,
+        "algorithmEscape": {
+          "prompt": "Collect the Data Key and reach the Exit Portal using a repeating staircase pattern.",
+          "gridSize": 6,
+          "start": {
+            "x": 0,
+            "y": 0,
+            "dir": "E"
+          },
+          "exit": {
+            "x": 3,
+            "y": 3
+          },
+          "walls": [
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 2
+            },
+            {
+              "x": 2,
+              "y": 0
+            },
+            {
+              "x": 3,
+              "y": 0
+            },
+            {
+              "x": 1,
+              "y": 2
+            },
+            {
+              "x": 1,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 1
+            },
+            {
+              "x": 4,
+              "y": 2
+            }
+          ],
+          "keys": [
+            {
+              "x": 2,
+              "y": 1
+            }
+          ],
+          "parInstructions": 2,
+          "maxInstructions": 14,
+          "allowedCommands": [
+            "move",
+            "turn_left",
+            "turn_right",
+            "repeat_3"
+          ],
+          "hint": "Each diagonal step shifts 1 East then 1 South and restores your original East heading—find the 4-command body and wrap it in a loop.",
+          "explanation": "Recognizing repeating geometry lets a single repeat(3) loop solve an entire staircase cleanly."
+        }
+      },
+      {
+        "id": "ae-6",
+        "gameId": "algorithm-escape",
+        "levelNumber": 6,
+        "title": "Northbound Bridge",
+        "topic": "Chained Loops",
+        "difficulty": "Easy",
+        "xpReward": 140,
+        "algorithmEscape": {
+          "prompt": "Collect the key at (0, 2) and cross the upper bridge to (4, 2).",
+          "gridSize": 6,
+          "start": {
+            "x": 0,
+            "y": 5,
+            "dir": "N"
+          },
+          "exit": {
+            "x": 4,
+            "y": 2
+          },
+          "walls": [
+            {
+              "x": 1,
+              "y": 3
+            },
+            {
+              "x": 1,
+              "y": 4
+            },
+            {
+              "x": 1,
+              "y": 5
+            },
+            {
+              "x": 2,
+              "y": 0
+            },
+            {
+              "x": 2,
+              "y": 1
+            },
+            {
+              "x": 3,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 4
+            }
+          ],
+          "keys": [
+            {
+              "x": 0,
+              "y": 2
+            }
+          ],
+          "parInstructions": 4,
+          "maxInstructions": 12,
+          "allowedCommands": [
+            "move",
+            "turn_left",
+            "turn_right",
+            "repeat_2",
+            "repeat_3"
+          ],
+          "hint": "Grab the key directly North in row 2 first, then cross row 2 East between the upper and lower barrier columns.",
+          "explanation": "Chaining repeat_2(move) blocks executes 4 linear steps cleanly."
+        }
+      },
+      {
+        "id": "ae-7",
+        "gameId": "algorithm-escape",
+        "levelNumber": 7,
+        "title": "Key Vault Detour",
+        "topic": "Detour Planning",
+        "difficulty": "Easy",
+        "xpReward": 150,
+        "algorithmEscape": {
+          "prompt": "The Exit Portal stays locked until you collect the Data Key at (1, 1). Plan your route carefully.",
+          "gridSize": 6,
+          "start": {
+            "x": 1,
+            "y": 4,
+            "dir": "N"
+          },
+          "exit": {
+            "x": 4,
+            "y": 1
+          },
+          "walls": [
+            {
+              "x": 2,
+              "y": 2
+            },
+            {
+              "x": 2,
+              "y": 3
+            },
+            {
+              "x": 2,
+              "y": 4
+            },
+            {
+              "x": 3,
+              "y": 2
+            },
+            {
+              "x": 3,
+              "y": 3
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 2
+            },
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 4,
+              "y": 4
+            }
+          ],
+          "keys": [
+            {
+              "x": 1,
+              "y": 1
+            }
+          ],
+          "parInstructions": 3,
+          "maxInstructions": 10,
+          "allowedCommands": [
+            "move",
+            "turn_left",
+            "turn_right",
+            "repeat_2",
+            "repeat_3"
+          ],
+          "hint": "The Data Key lies straight ahead in your starting column—collect it at row 1 before turning across the top corridor.",
+          "explanation": "Preconditions matter in algorithms: collecting the key unlocks the exit state before reaching the target cell."
+        }
+      },
+      {
+        "id": "ae-8",
+        "gameId": "algorithm-escape",
+        "levelNumber": 8,
+        "title": "Dual-Key Bridge",
+        "topic": "Multi-Objective Routing",
+        "difficulty": "Easy",
+        "xpReward": 155,
+        "algorithmEscape": {
+          "prompt": "Pick up both Data Keys at (2, 2) and (2, 5) before reaching the portal at (5, 5).",
+          "gridSize": 6,
+          "start": {
+            "x": 0,
+            "y": 2,
+            "dir": "E"
+          },
+          "exit": {
+            "x": 5,
+            "y": 5
+          },
+          "walls": [
+            {
+              "x": 3,
+              "y": 0
+            },
+            {
+              "x": 3,
+              "y": 1
+            },
+            {
+              "x": 3,
+              "y": 2
+            },
+            {
+              "x": 3,
+              "y": 3
+            },
+            {
+              "x": 0,
+              "y": 4
+            },
+            {
+              "x": 1,
+              "y": 4
+            }
+          ],
+          "keys": [
+            {
+              "x": 2,
+              "y": 2
+            },
+            {
+              "x": 2,
+              "y": 5
+            }
+          ],
+          "parInstructions": 5,
+          "maxInstructions": 12,
+          "allowedCommands": [
+            "move",
+            "turn_left",
+            "turn_right",
+            "repeat_2",
+            "repeat_3"
+          ],
+          "hint": "Split the path into three clean orthogonal legs hitting Key 1 -> Key 2 -> Exit without doubling back.",
+          "explanation": "Decomposing multi-waypoint paths into clean orthogonal segments minimizes instruction count."
+        }
+      },
+      {
+        "id": "ae-9",
+        "gameId": "algorithm-escape",
+        "levelNumber": 9,
+        "title": "Outer Rim Sprint",
+        "topic": "Perimeter Loops",
+        "difficulty": "Easy",
+        "xpReward": 160,
+        "algorithmEscape": {
+          "prompt": "Cross the top border to grab the key at (0, 0), then descend the left edge to (0, 5).",
+          "gridSize": 6,
+          "start": {
+            "x": 5,
+            "y": 0,
+            "dir": "W"
+          },
+          "exit": {
+            "x": 0,
+            "y": 5
+          },
+          "walls": [
+            {
+              "x": 2,
+              "y": 1
+            },
+            {
+              "x": 2,
+              "y": 2
+            },
+            {
+              "x": 3,
+              "y": 1
+            },
+            {
+              "x": 3,
+              "y": 2
+            },
+            {
+              "x": 1,
+              "y": 3
+            },
+            {
+              "x": 2,
+              "y": 3
+            }
+          ],
+          "keys": [
+            {
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "parInstructions": 5,
+          "maxInstructions": 12,
+          "allowedCommands": [
+            "move",
+            "turn_left",
+            "turn_right",
+            "repeat_2",
+            "repeat_3"
+          ],
+          "hint": "Think of 5 steps as 3 + 2 using two consecutive repeat loops—both legs along the outer edges have length 5.",
+          "explanation": "Any integer distance like 5 can be expressed cleanly as repeat_3 + repeat_2."
+        }
+      },
+      {
+        "id": "ae-10",
+        "gameId": "algorithm-escape",
+        "levelNumber": 10,
+        "title": "Reverse Staircase",
+        "topic": "Symmetric Loops",
+        "difficulty": "Easy",
+        "xpReward": 165,
+        "algorithmEscape": {
+          "prompt": "Climb diagonally North-West from (5, 5) to collect the key at (3, 4) and exit at (1, 3).",
+          "gridSize": 6,
+          "start": {
+            "x": 5,
+            "y": 5,
+            "dir": "W"
+          },
+          "exit": {
+            "x": 1,
+            "y": 3
+          },
+          "walls": [
+            {
+              "x": 5,
+              "y": 4
+            },
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 2
+            },
+            {
+              "x": 2,
+              "y": 5
+            },
+            {
+              "x": 1,
+              "y": 5
+            }
+          ],
+          "keys": [
+            {
+              "x": 3,
+              "y": 4
+            }
+          ],
+          "parInstructions": 3,
+          "maxInstructions": 12,
+          "allowedCommands": [
+            "move",
+            "turn_left",
+            "turn_right",
+            "repeat_2",
+            "repeat_3"
+          ],
+          "hint": "Thread between the diagonal barriers by repeating a 1-West + 1-North step twice to grab the key, then finish straight West.",
+          "explanation": "A 2-step diagonal loop reaches (3, 3) after collecting (3, 4), leaving just 2 West moves to exit."
+        }
+      },
+      {
+        "id": "ae-11",
+        "gameId": "algorithm-escape",
+        "levelNumber": 11,
+        "title": "Wall Sensor Sweep",
+        "topic": "Conditional Branching",
+        "difficulty": "Intermediate",
+        "xpReward": 180,
+        "algorithmEscape": {
+          "prompt": "Pick up the key at (4, 1) and pivot South using the wall sensor before descending to (4, 4).",
+          "gridSize": 6,
+          "start": {
+            "x": 0,
+            "y": 1,
+            "dir": "E"
+          },
+          "exit": {
+            "x": 4,
+            "y": 4
+          },
+          "walls": [
+            {
+              "x": 5,
+              "y": 1
+            },
+            {
+              "x": 0,
+              "y": 2
+            },
+            {
+              "x": 1,
+              "y": 2
+            },
+            {
+              "x": 2,
+              "y": 2
+            },
+            {
+              "x": 3,
+              "y": 2
+            },
+            {
+              "x": 5,
+              "y": 2
+            },
+            {
+              "x": 5,
+              "y": 3
+            },
+            {
+              "x": 5,
+              "y": 4
+            }
+          ],
+          "keys": [
+            {
+              "x": 4,
+              "y": 1
+            }
+          ],
+          "parInstructions": 4,
+          "maxInstructions": 12,
+          "allowedCommands": [
+            "move",
+            "turn_left",
+            "turn_right",
+            "repeat_2",
+            "repeat_3",
+            "if_wall_turn_right"
+          ],
+          "hint": "Travel East until the barrier at column 5 sits directly in front of you, let the wall sensor rotate clockwise, then head South.",
+          "explanation": "Conditional branching checks the environment at runtime—if a wall blocks the path ahead, the beacon pivots cleanly."
+        }
+      },
+      {
+        "id": "ae-12",
+        "gameId": "algorithm-escape",
+        "levelNumber": 12,
+        "title": "Westbound Sensor Bounce",
+        "topic": "Sensor Conditionals",
+        "difficulty": "Intermediate",
+        "xpReward": 190,
+        "algorithmEscape": {
+          "prompt": "Travel West to the barrier at (0, 4), pivot North using if_wall_turn_right, and enter (1, 1).",
+          "gridSize": 6,
+          "start": {
+            "x": 5,
+            "y": 4,
+            "dir": "W"
+          },
+          "exit": {
+            "x": 1,
+            "y": 1
+          },
+          "walls": [
+            {
+              "x": 0,
+              "y": 4
+            },
+            {
+              "x": 2,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 3
+            },
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 2,
+              "y": 2
+            },
+            {
+              "x": 0,
+              "y": 2
+            }
+          ],
+          "keys": [
+            {
+              "x": 1,
+              "y": 4
+            }
+          ],
+          "parInstructions": 4,
+          "maxInstructions": 12,
+          "allowedCommands": [
+            "move",
+            "turn_left",
+            "turn_right",
+            "repeat_2",
+            "repeat_3",
+            "if_wall_turn_right"
+          ],
+          "hint": "Count the exact steps West so the beacon stops on the key tile right in front of wall (0, 4) before firing the wall sensor.",
+          "explanation": "At (1, 4) facing West, wall (0, 4) triggers if_wall_turn_right to face North directly toward (1, 1)."
+        }
+      },
+      {
+        "id": "ae-13",
+        "gameId": "algorithm-escape",
+        "levelNumber": 13,
+        "title": "Double-Sensor Corridor",
+        "topic": "Left Wall Detection",
+        "difficulty": "Intermediate",
+        "xpReward": 200,
+        "algorithmEscape": {
+          "prompt": "Use wall sensors to turn East at (0, 4) and North at (4, 4), collecting both keys along the way.",
+          "gridSize": 6,
+          "start": {
+            "x": 0,
+            "y": 0,
+            "dir": "S"
+          },
+          "exit": {
+            "x": 4,
+            "y": 1
+          },
+          "walls": [
+            {
+              "x": 0,
+              "y": 5
+            },
+            {
+              "x": 5,
+              "y": 4
+            },
+            {
+              "x": 2,
+              "y": 1
+            },
+            {
+              "x": 2,
+              "y": 2
+            },
+            {
+              "x": 2,
+              "y": 3
+            }
+          ],
+          "keys": [
+            {
+              "x": 0,
+              "y": 4
+            },
+            {
+              "x": 4,
+              "y": 4
+            }
+          ],
+          "parInstructions": 7,
+          "maxInstructions": 14,
+          "allowedCommands": [
+            "move",
+            "repeat_2",
+            "repeat_3",
+            "if_wall_turn_left",
+            "if_wall_turn_right"
+          ],
+          "hint": "Direct turn commands are unavailable here—use the barriers placed directly beyond each key to trigger counter-clockwise wall-sensor turns.",
+          "explanation": "Counter-clockwise navigation uses if_wall_turn_left whenever a barrier blocks the forward sensor."
+        }
+      },
+      {
+        "id": "ae-14",
+        "gameId": "algorithm-escape",
+        "levelNumber": 14,
+        "title": "Boundary Wall Sensor",
+        "topic": "Arena Edge Detection",
+        "difficulty": "Intermediate",
+        "xpReward": 210,
+        "algorithmEscape": {
+          "prompt": "Grid boundaries also trigger wall sensors. Traverse the top edge to (5, 0), pivot South, and reach (5, 5).",
+          "gridSize": 6,
+          "start": {
+            "x": 0,
+            "y": 0,
+            "dir": "E"
+          },
+          "exit": {
+            "x": 5,
+            "y": 5
+          },
+          "walls": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 2,
+              "y": 1
+            },
+            {
+              "x": 3,
+              "y": 1
+            },
+            {
+              "x": 4,
+              "y": 1
+            },
+            {
+              "x": 1,
+              "y": 3
+            },
+            {
+              "x": 2,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 3
+            },
+            {
+              "x": 4,
+              "y": 3
+            }
+          ],
+          "keys": [
+            {
+              "x": 5,
+              "y": 0
+            }
+          ],
+          "parInstructions": 5,
+          "maxInstructions": 12,
+          "allowedCommands": [
+            "move",
+            "repeat_2",
+            "repeat_3",
+            "if_wall_turn_right",
+            "if_wall_turn_left"
+          ],
+          "hint": "Advance 5 tiles to the top-right edge (where the sensor sees the arena boundary), pivot clockwise, then repeat 5 steps down.",
+          "explanation": "Sensor checks treat both placed barriers and out-of-bounds edges identically as blocked paths."
+        }
+      },
+      {
+        "id": "ae-15",
+        "gameId": "algorithm-escape",
+        "levelNumber": 15,
+        "title": "Triple-Key Courtyard",
+        "topic": "Multi-Key Routing",
+        "difficulty": "Intermediate",
+        "xpReward": 220,
+        "algorithmEscape": {
+          "prompt": "Collect all three Data Keys at (3, 3), (3, 0), and (6, 0) before exiting at (6, 5).",
+          "gridSize": 7,
+          "start": {
+            "x": 0,
+            "y": 3,
+            "dir": "E"
+          },
+          "exit": {
+            "x": 6,
+            "y": 5
+          },
+          "walls": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 1,
+              "y": 2
+            },
+            {
+              "x": 4,
+              "y": 2
+            },
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 4,
+              "y": 4
+            },
+            {
+              "x": 2,
+              "y": 5
+            }
+          ],
+          "keys": [
+            {
+              "x": 3,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 0
+            },
+            {
+              "x": 6,
+              "y": 0
+            }
+          ],
+          "parInstructions": 8,
+          "maxInstructions": 15,
+          "allowedCommands": [
+            "move",
+            "turn_left",
+            "turn_right",
+            "repeat_2",
+            "repeat_3"
+          ],
+          "hint": "Trace the open clockwise loop around the central column barrier: hit Key 1, head straight North to Key 2, skirt the top to Key 3, then drop down column 6.",
+          "explanation": "Planning turns cleanly around courtyard walls avoids backtracking and keeps the block count minimal."
+        }
+      },
+      {
+        "id": "ae-16",
+        "gameId": "algorithm-escape",
+        "levelNumber": 16,
+        "title": "Dual-Key Perimeter",
+        "topic": "Optimization & Par Budget",
+        "difficulty": "Advanced",
+        "xpReward": 235,
+        "algorithmEscape": {
+          "prompt": "Collect BOTH Data Keys along the outer perimeter and reach the Exit Portal within the instruction budget.",
+          "gridSize": 7,
+          "start": {
+            "x": 0,
+            "y": 0,
+            "dir": "E"
+          },
+          "exit": {
+            "x": 2,
+            "y": 5
+          },
+          "walls": [
+            {
+              "x": 6,
+              "y": 0
+            },
+            {
+              "x": 6,
+              "y": 1
+            },
+            {
+              "x": 6,
+              "y": 2
+            },
+            {
+              "x": 0,
+              "y": 1
+            },
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 2,
+              "y": 1
+            },
+            {
+              "x": 3,
+              "y": 1
+            },
+            {
+              "x": 4,
+              "y": 1
+            },
+            {
+              "x": 4,
+              "y": 2
+            },
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 4,
+              "y": 4
+            },
+            {
+              "x": 1,
+              "y": 3
+            },
+            {
+              "x": 2,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 4
+            },
+            {
+              "x": 5,
+              "y": 6
+            },
+            {
+              "x": 1,
+              "y": 5
+            }
+          ],
+          "keys": [
+            {
+              "x": 5,
+              "y": 0
+            },
+            {
+              "x": 5,
+              "y": 5
+            }
+          ],
+          "parInstructions": 7,
+          "maxInstructions": 16,
+          "allowedCommands": [
+            "move",
+            "turn_left",
+            "turn_right",
+            "repeat_2",
+            "repeat_3",
+            "if_wall_turn_right",
+            "if_wall_turn_left"
+          ],
+          "hint": "Notice how column 5 connects Key 1 and Key 2 cleanly; pair repeat_3 + repeat_2 for 5-tile spans so you stay within par.",
+          "explanation": "Combining repeat blocks keeps your instruction count well under the maximum memory limit."
+        }
+      },
+      {
+        "id": "ae-17",
+        "gameId": "algorithm-escape",
+        "levelNumber": 17,
+        "title": "Inward Spiral Vault",
+        "topic": "Spiral Traversal",
+        "difficulty": "Advanced",
+        "xpReward": 245,
+        "algorithmEscape": {
+          "prompt": "Spiral clockwise around the outer ring, collecting 3 keys before entering the inner vault at (1, 2).",
+          "gridSize": 7,
+          "start": {
+            "x": 0,
+            "y": 0,
+            "dir": "E"
+          },
+          "exit": {
+            "x": 1,
+            "y": 2
+          },
+          "walls": [
+            {
+              "x": 2,
+              "y": 1
+            },
+            {
+              "x": 3,
+              "y": 1
+            },
+            {
+              "x": 4,
+              "y": 1
+            },
+            {
+              "x": 5,
+              "y": 1
+            },
+            {
+              "x": 5,
+              "y": 2
+            },
+            {
+              "x": 5,
+              "y": 3
+            },
+            {
+              "x": 5,
+              "y": 4
+            },
+            {
+              "x": 5,
+              "y": 5
+            },
+            {
+              "x": 2,
+              "y": 5
+            },
+            {
+              "x": 3,
+              "y": 5
+            },
+            {
+              "x": 4,
+              "y": 5
+            },
+            {
+              "x": 2,
+              "y": 2
+            },
+            {
+              "x": 2,
+              "y": 3
+            }
+          ],
+          "keys": [
+            {
+              "x": 6,
+              "y": 0
+            },
+            {
+              "x": 6,
+              "y": 6
+            },
+            {
+              "x": 1,
+              "y": 6
+            }
+          ],
+          "parInstructions": 11,
+          "maxInstructions": 16,
+          "allowedCommands": [
+            "move",
+            "turn_right",
+            "repeat_2",
+            "repeat_3",
+            "if_wall_turn_right"
+          ],
+          "hint": "Two repeat_3 blocks span each 6-tile outer edge; stop at column 1 along the bottom edge so you align directly below the inner vault portal.",
+          "explanation": "Clockwise spiral traversal shrinks each leg systematically while clearing all perimeter keys."
+        }
+      },
+      {
+        "id": "ae-18",
+        "gameId": "algorithm-escape",
+        "levelNumber": 18,
+        "title": "Quad-Corner Sweep",
+        "topic": "Tight Memory Budget",
+        "difficulty": "Advanced",
+        "xpReward": 255,
+        "algorithmEscape": {
+          "prompt": "Sweep the inner ring from (1, 1) through (5, 1), (5, 5), and (1, 5), then cut inward to (3, 3).",
+          "gridSize": 7,
+          "start": {
+            "x": 1,
+            "y": 1,
+            "dir": "E"
+          },
+          "exit": {
+            "x": 3,
+            "y": 3
+          },
+          "walls": [
+            {
+              "x": 2,
+              "y": 2
+            },
+            {
+              "x": 3,
+              "y": 2
+            },
+            {
+              "x": 4,
+              "y": 2
+            },
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 4,
+              "y": 4
+            },
+            {
+              "x": 3,
+              "y": 4
+            },
+            {
+              "x": 2,
+              "y": 4
+            }
+          ],
+          "keys": [
+            {
+              "x": 5,
+              "y": 1
+            },
+            {
+              "x": 5,
+              "y": 5
+            },
+            {
+              "x": 1,
+              "y": 5
+            }
+          ],
+          "parInstructions": 12,
+          "maxInstructions": 16,
+          "allowedCommands": [
+            "move",
+            "turn_right",
+            "repeat_2",
+            "repeat_3"
+          ],
+          "hint": "Only clockwise turns are available. Trace all three outer 4-step legs, then stop halfway up column 1 where the inner corridor opens into row 3.",
+          "explanation": "Expressing 4-step legs with repeat_2(move) x 2 lets you solve all four corridors cleanly."
+        }
+      },
+      {
+        "id": "ae-19",
+        "gameId": "algorithm-escape",
+        "levelNumber": 19,
+        "title": "Diagonal Loop Compression",
+        "topic": "Loop Compression",
+        "difficulty": "Advanced",
+        "xpReward": 270,
+        "algorithmEscape": {
+          "prompt": "Reach the top-right Exit Portal at (6, 0) while grabbing both keys using minimal loop blocks.",
+          "gridSize": 7,
+          "start": {
+            "x": 0,
+            "y": 6,
+            "dir": "N"
+          },
+          "exit": {
+            "x": 6,
+            "y": 0
+          },
+          "walls": [
+            {
+              "x": 1,
+              "y": 6
+            },
+            {
+              "x": 2,
+              "y": 6
+            },
+            {
+              "x": 0,
+              "y": 4
+            },
+            {
+              "x": 1,
+              "y": 3
+            },
+            {
+              "x": 2,
+              "y": 2
+            },
+            {
+              "x": 3,
+              "y": 1
+            },
+            {
+              "x": 4,
+              "y": 0
+            },
+            {
+              "x": 3,
+              "y": 4
+            },
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 5,
+              "y": 2
+            }
+          ],
+          "keys": [
+            {
+              "x": 2,
+              "y": 4
+            },
+            {
+              "x": 4,
+              "y": 2
+            }
+          ],
+          "parInstructions": 2,
+          "maxInstructions": 12,
+          "allowedCommands": [
+            "move",
+            "turn_left",
+            "turn_right",
+            "repeat_3"
+          ],
+          "hint": "Find the single 1-North, 1-East staircase step that climbs diagonally between the parallel walls and preserves your North heading—can two loops cover all 6 steps?",
+          "explanation": "Six identical zig-zag steps compress into just two repeat_3 loop blocks."
+        }
+      },
+      {
+        "id": "ae-20",
+        "gameId": "algorithm-escape",
+        "levelNumber": 20,
+        "title": "Grandmaster Sensor Gauntlet",
+        "topic": "Full System Synthesis",
+        "difficulty": "Advanced",
+        "xpReward": 290,
+        "algorithmEscape": {
+          "prompt": "Sweep all 4 Data Keys at (0, 6), (6, 6), (6, 0), and (3, 3), then enter the shielded core at (3, 2).",
+          "gridSize": 7,
+          "start": {
+            "x": 0,
+            "y": 0,
+            "dir": "S"
+          },
+          "exit": {
+            "x": 3,
+            "y": 2
+          },
+          "walls": [
+            {
+              "x": 1,
+              "y": 1
+            },
+            {
+              "x": 1,
+              "y": 2
+            },
+            {
+              "x": 1,
+              "y": 3
+            },
+            {
+              "x": 1,
+              "y": 4
+            },
+            {
+              "x": 1,
+              "y": 5
+            },
+            {
+              "x": 5,
+              "y": 1
+            },
+            {
+              "x": 5,
+              "y": 2
+            },
+            {
+              "x": 5,
+              "y": 3
+            },
+            {
+              "x": 5,
+              "y": 4
+            },
+            {
+              "x": 5,
+              "y": 5
+            },
+            {
+              "x": 2,
+              "y": 5
+            },
+            {
+              "x": 4,
+              "y": 5
+            },
+            {
+              "x": 2,
+              "y": 2
+            },
+            {
+              "x": 4,
+              "y": 2
+            }
+          ],
+          "keys": [
+            {
+              "x": 0,
+              "y": 6
+            },
+            {
+              "x": 6,
+              "y": 6
+            },
+            {
+              "x": 6,
+              "y": 0
+            },
+            {
+              "x": 3,
+              "y": 3
+            }
+          ],
+          "parInstructions": 14,
+          "maxInstructions": 18,
+          "allowedCommands": [
+            "move",
+            "turn_left",
+            "turn_right",
+            "repeat_2",
+            "repeat_3",
+            "if_wall_turn_left"
+          ],
+          "hint": "Sweep counter-clockwise around the outer 6-tile walls using arena-edge sensors to collect the corner keys, then drop down the central shaft to grab (3, 3) before stepping back into (3, 2).",
+          "explanation": "Combining perimeter wall-sensors with precision turns solves the grandmaster vault cleanly."
+        }
+      }
+    ]
+  }
+]

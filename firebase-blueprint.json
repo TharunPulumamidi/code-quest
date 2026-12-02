@@ -1,0 +1,405 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private authenticated player profile and CODEQUEST progression state",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player display name",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Authenticated user email (strictly private)",
+          "maxLength": 120
+        },
+        "totalXp": {
+          "type": "integer",
+          "description": "Accumulated experience points"
+        },
+        "streakDays": {
+          "type": "integer",
+          "description": "Active daily coding streak"
+        },
+        "lastActiveDateKey": {
+          "type": "string",
+          "description": "Server-managed UTC date key (YYYY-MM-DD) of last non-replay level completion"
+        },
+        "weeklyKey": {
+          "type": "string",
+          "description": "Server-managed canonical UTC Monday key (YYYY-MM-DD) for weekly standings"
+        },
+        "weeklyXp": {
+          "type": "integer",
+          "description": "Server-managed XP earned during weeklyKey"
+        },
+        "weeklySolvedCount": {
+          "type": "integer",
+          "description": "Server-managed challenges solved during weeklyKey"
+        },
+        "perfectRuns": {
+          "type": "integer",
+          "description": "Count of 3-star perfect level solves"
+        },
+        "soundEnabled": {
+          "type": "boolean",
+          "description": "Whether synthesized game sound effects are enabled"
+        },
+        "currentGameId": {
+          "type": "string",
+          "description": "Last active game mode identifier",
+          "maxLength": 40
+        },
+        "currentLevelId": {
+          "type": "string",
+          "description": "Last active or next unlocked level identifier",
+          "maxLength": 40
+        },
+        "completedLevels": {
+          "type": "object",
+          "description": "Map of levelId to completion record (stars, bestTimeSec, xpEarned, completedAt)"
+        },
+        "unlockedAchievements": {
+          "type": "array",
+          "description": "Bounded list of unlocked achievement IDs"
+        },
+        "recentActivity": {
+          "type": "array",
+          "description": "Bounded list of recent solve history entries"
+        },
+        "dailyMissions": {
+          "type": "object",
+          "description": "Daily mission assignment for current date, progress counters, and bounded solved keys"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "totalXp",
+        "streakDays",
+        "perfectRuns",
+        "soundEnabled",
+        "completedLevels",
+        "unlockedAchievements",
+        "recentActivity",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardProfile": {
+      "title": "LeaderboardProfile",
+      "description": "Public, PII-free player standing displayed on the CODEQUEST leaderboard (never stores email or private progression details)",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public player display name",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "totalXp": {
+          "type": "integer",
+          "description": "Public cumulative XP score (0..1000000)"
+        },
+        "solvedCount": {
+          "type": "integer",
+          "description": "Number of unique CODEQUEST levels solved (0..100)"
+        },
+        "rankTitle": {
+          "type": "string",
+          "description": "Derived player rank title",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "streakDays": {
+          "type": "integer",
+          "description": "Active daily streak days (0..10000)"
+        },
+        "specialty": {
+          "type": "string",
+          "description": "Top-played game mode title",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest leaderboard sync"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "totalXp",
+        "solvedCount",
+        "rankTitle",
+        "streakDays",
+        "specialty",
+        "updatedAt"
+      ]
+    },
+    "DailyChallengeRecord": {
+      "title": "DailyChallengeRecord",
+      "description": "Official completion history record for one UTC Daily Coding Challenge (Admin SDK write-only)",
+      "type": "object",
+      "properties": {
+        "dateKey": {
+          "type": "string",
+          "description": "UTC date key (YYYY-MM-DD) for the daily challenge",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "challengeId": {
+          "type": "string",
+          "description": "Daily challenge identifier"
+        },
+        "title": {
+          "type": "string",
+          "description": "Daily challenge title"
+        },
+        "topic": {
+          "type": "string",
+          "description": "C programming topic"
+        },
+        "gameId": {
+          "type": "string",
+          "description": "Puzzle mechanic mode"
+        },
+        "difficulty": {
+          "type": "string",
+          "description": "Daily challenge difficulty (Easy, Medium, Hard)"
+        },
+        "xpEarned": {
+          "type": "integer",
+          "description": "Server-awarded XP based on challenge difficulty"
+        },
+        "stars": {
+          "type": "integer",
+          "description": "Earned star rating (1..3)"
+        },
+        "timeSec": {
+          "type": "integer",
+          "description": "Solve duration in seconds"
+        },
+        "mistakes": {
+          "type": "integer",
+          "description": "Incorrect submissions during attempt"
+        },
+        "hintUsed": {
+          "type": "boolean",
+          "description": "Whether hint was revealed"
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO timestamp of completion"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp"
+        }
+      },
+      "required": [
+        "dateKey",
+        "challengeId",
+        "title",
+        "topic",
+        "gameId",
+        "difficulty",
+        "xpEarned",
+        "stars",
+        "timeSec",
+        "mistakes",
+        "hintUsed",
+        "completedAt",
+        "createdAt"
+      ]
+    },
+    "DailyChallengeLeaderboardProfile": {
+      "title": "DailyChallengeLeaderboardProfile",
+      "description": "Public, PII-free Daily Coding Challenge standing (Admin SDK write-only)",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public player display name",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "dailyChallengeXp": {
+          "type": "integer",
+          "description": "Cumulative XP earned from Daily Coding Challenges"
+        },
+        "challengesCompleted": {
+          "type": "integer",
+          "description": "Total official Daily Coding Challenges completed"
+        },
+        "dailyStreak": {
+          "type": "integer",
+          "description": "Consecutive UTC days completing the Daily Coding Challenge"
+        },
+        "lastCompletedDateKey": {
+          "type": "string",
+          "description": "Last UTC dateKey completed"
+        },
+        "lastDifficulty": {
+          "type": "string",
+          "description": "Difficulty of the latest completed daily challenge"
+        },
+        "bestTimeSec": {
+          "type": "integer",
+          "description": "Fastest daily challenge solve in seconds"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest sync"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "dailyChallengeXp",
+        "challengesCompleted",
+        "dailyStreak",
+        "lastCompletedDateKey",
+        "lastDifficulty",
+        "bestTimeSec",
+        "updatedAt"
+      ]
+    },
+    "WeeklyLeaderboardProfile": {
+      "title": "WeeklyLeaderboardProfile",
+      "description": "Public, PII-free player standing for a canonical UTC week (Admin SDK write-only)",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public player display name",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "weekKey": {
+          "type": "string",
+          "description": "Canonical UTC Monday key (YYYY-MM-DD)",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "weeklyXp": {
+          "type": "integer",
+          "description": "Public XP earned during this UTC week (0..1000000)"
+        },
+        "weeklySolvedCount": {
+          "type": "integer",
+          "description": "Number of unique challenges completed during this UTC week (0..1000)"
+        },
+        "rankTitle": {
+          "type": "string",
+          "description": "Derived player overall rank title",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "streakDays": {
+          "type": "integer",
+          "description": "Active daily streak days (0..10000)"
+        },
+        "specialty": {
+          "type": "string",
+          "description": "Top-played game mode title",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest weekly leaderboard sync"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "weekKey",
+        "weeklyXp",
+        "weeklySolvedCount",
+        "rankTitle",
+        "streakDays",
+        "specialty",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private player profile, XP, completed levels, stars, achievements, and game history scoped strictly to {userId} == request.auth.uid"
+    },
+    "/users/{userId}/dailyChallenges/{dateKey}": {
+      "schema": {
+        "$ref": "#/entities/DailyChallengeRecord"
+      },
+      "description": "Owner-readable, server-written official Daily Coding Challenge completion history keyed by UTC dateKey"
+    },
+    "/leaderboard/{userId}": {
+      "schema": {
+        "$ref": "#/entities/LeaderboardProfile"
+      },
+      "description": "Public, PII-free leaderboard collection exposing only display name, XP, solved count, rank title, streak, and specialty"
+    },
+    "/dailyChallengeLeaderboard/{userId}": {
+      "schema": {
+        "$ref": "#/entities/DailyChallengeLeaderboardProfile"
+      },
+      "description": "Public, PII-free leaderboard dedicated exclusively to Daily Coding Challenge XP, streak, and solved count"
+    },
+    "/weeklyLeaderboards/{weekKey}/entries/{userId}": {
+      "schema": {
+        "$ref": "#/entities/WeeklyLeaderboardProfile"
+      },
+      "description": "Public, PII-free weekly leaderboard collection keyed by UTC Monday weekKey (YYYY-MM-DD)"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "CODEQUEST",
+  "description": "Interactive C programming puzzle gaming platform featuring five playable coding games, progressive difficulty levels, XP progression, achievements, and a live leaderboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

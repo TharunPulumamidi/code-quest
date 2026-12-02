@@ -1,0 +1,239 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Global Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateKey(dateKey) {
+      return dateKey is string && dateKey.size() == 10 && dateKey.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidMissionItem(item) {
+      return item is map
+        && item.keys().hasAll(['id', 'progress', 'target', 'completed'])
+        && item.keys().hasOnly(['id', 'progress', 'target', 'completed'])
+        && item.id is string
+        && item.id.size() >= 1
+        && item.id.size() <= 40
+        && item.progress is int
+        && item.progress >= 0
+        && item.progress <= 10
+        && item.target is int
+        && item.target >= 1
+        && item.target <= 10
+        && item.completed is bool;
+    }
+
+    function isValidDailyMissions(dm) {
+      return dm is map
+        && dm.keys().hasAll(['date', 'items', 'solvedToday', 'modesToday'])
+        && dm.keys().hasOnly(['date', 'items', 'solvedToday', 'modesToday'])
+        && dm.date is string
+        && dm.date.size() == 10
+        && dm.items is list
+        && dm.items.size() == 3
+        && isValidMissionItem(dm.items[0])
+        && isValidMissionItem(dm.items[1])
+        && isValidMissionItem(dm.items[2])
+        && dm.solvedToday is list
+        && dm.solvedToday.size() <= 30
+        && (dm.solvedToday.size() == 0 || dm.solvedToday[0] is string)
+        && dm.modesToday is list
+        && dm.modesToday.size() <= 5
+        && (dm.modesToday.size() == 0 || dm.modesToday[0] is string);
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'email',
+          'totalXp',
+          'streakDays',
+          'perfectRuns',
+          'soundEnabled',
+          'completedLevels',
+          'unlockedAchievements',
+          'recentActivity',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'email',
+          'totalXp',
+          'streakDays',
+          'lastActiveDateKey',
+          'weeklyKey',
+          'weeklyXp',
+          'weeklySolvedCount',
+          'perfectRuns',
+          'soundEnabled',
+          'currentGameId',
+          'currentLevelId',
+          'completedLevels',
+          'unlockedAchievements',
+          'recentActivity',
+          'dailyMissions',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 40
+        && data.email is string
+        && data.email.size() <= 120
+        && data.totalXp is int
+        && data.totalXp >= 0
+        && data.totalXp <= 1000000
+        && data.streakDays is int
+        && data.streakDays >= 0
+        && data.streakDays <= 10000
+        && (!('lastActiveDateKey' in data) || (data.lastActiveDateKey is string && (data.lastActiveDateKey.size() == 0 || (data.lastActiveDateKey.size() == 10 && data.lastActiveDateKey.matches('^\\d{4}-\\d{2}-\\d{2}$')))))
+        && (!('weeklyKey' in data) || (data.weeklyKey is string && (data.weeklyKey.size() == 0 || isValidDateKey(data.weeklyKey))))
+        && (!('weeklyXp' in data) || (data.weeklyXp is int && data.weeklyXp >= 0 && data.weeklyXp <= 1000000))
+        && (!('weeklySolvedCount' in data) || (data.weeklySolvedCount is int && data.weeklySolvedCount >= 0 && data.weeklySolvedCount <= 1000))
+        && data.perfectRuns is int
+        && data.perfectRuns >= 0
+        && data.perfectRuns <= 10000
+        && data.soundEnabled is bool
+        && (!('currentGameId' in data) || (data.currentGameId is string && data.currentGameId.size() <= 40))
+        && (!('currentLevelId' in data) || (data.currentLevelId is string && data.currentLevelId.size() <= 40))
+        && data.completedLevels is map
+        && data.completedLevels.size() <= 100
+        && data.unlockedAchievements is list
+        && data.unlockedAchievements.size() <= 30
+        && (data.unlockedAchievements.size() == 0 || data.unlockedAchievements[0] is string)
+        && data.recentActivity is list
+        && data.recentActivity.size() <= 25
+        && (data.recentActivity.size() == 0 || data.recentActivity[0] is map)
+        && (!('dailyMissions' in data) || isValidDailyMissions(data.dailyMissions))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // 4. Private User Profiles & Progression Collection
+    // Reward fields (totalXp, streakDays, perfectRuns, completedLevels, unlockedAchievements,
+    // recentActivity, dailyMissions) are strictly server-managed via Admin SDK transactions.
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().totalXp == 0
+        && incoming().streakDays == 1
+        && (!('lastActiveDateKey' in incoming()) || incoming().lastActiveDateKey == '')
+        && (!('weeklyKey' in incoming()) || incoming().weeklyKey == '')
+        && (!('weeklyXp' in incoming()) || incoming().weeklyXp == 0)
+        && (!('weeklySolvedCount' in incoming()) || incoming().weeklySolvedCount == 0)
+        && incoming().perfectRuns == 0
+        && incoming().completedLevels.size() == 0
+        && incoming().unlockedAchievements.size() == 0
+        && incoming().recentActivity.size() == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && isOwner(userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['soundEnabled', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['currentGameId', 'currentLevelId', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['currentGameId', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['currentLevelId', 'updatedAt'])
+        );
+
+      allow delete: if false;
+
+      // Owner-readable, Admin SDK write-only Daily Coding Challenge history (one record per UTC dateKey)
+      match /dailyChallenges/{dateKey} {
+        allow get: if isValidId(userId) && isOwner(userId) && isValidDateKey(dateKey);
+        allow list: if isValidId(userId)
+          && isOwner(userId)
+          && request.query.limit != null
+          && request.query.limit <= 60;
+
+        allow create, update, delete: if false;
+      }
+    }
+
+    // 5. Public PII-Free Leaderboard Collections (Admin SDK Write-Only)
+    match /leaderboard/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if request.query.limit != null
+        && request.query.limit <= 50;
+
+      allow create, update, delete: if false;
+    }
+
+    match /dailyChallengeLeaderboard/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if request.query.limit != null
+        && request.query.limit <= 50;
+
+      allow create, update, delete: if false;
+    }
+
+    match /weeklyLeaderboards/{weekKey}/entries/{userId} {
+      allow get: if isValidDateKey(weekKey) && isValidId(userId);
+      allow list: if isValidDateKey(weekKey)
+        && request.query.limit != null
+        && request.query.limit <= 50;
+
+      allow create, update, delete: if false;
+    }
+
+    // 6. Server-Only Operational Collections (Admin SDK Only — Zero Client Access)
+    match /rateLimits/{docId} {
+      allow read, write: if false;
+    }
+
+    match /attemptSessions/{docId} {
+      allow read, write: if false;
+    }
+
+    match /attemptEvents/{docId} {
+      allow read, write: if false;
+    }
+
+    match /rewardRequests/{docId} {
+      allow read, write: if false;
+    }
+  }
+}

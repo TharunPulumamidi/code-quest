@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="cq-grad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6" />
+      <stop offset="50%" stop-color="#6366F1" />
+      <stop offset="100%" stop-color="#9333EA" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#060B18" />
+  <rect x="2" y="2" width="60" height="60" rx="14" stroke="url(#cq-grad)" stroke-width="3" />
+  <path
+    d="M19 23L29 32L19 41"
+    stroke="#60A5FA"
+    stroke-width="4.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M33 41H45"
+    stroke="#A78BFA"
+    stroke-width="4.5"
+    stroke-linecap="round"
+  />
+</svg>
